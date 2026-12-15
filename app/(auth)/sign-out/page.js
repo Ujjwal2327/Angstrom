@@ -1,7 +1,7 @@
 // app/(auth)/sign-out/page.js
 import { auth } from "@/auth";
 import SignOut from "@/components/auth/SignOut";
-import { permanentRedirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 
 export function generateMetadata() {
@@ -13,7 +13,7 @@ export function generateMetadata() {
 
 export default async function SignOutPage() {
   const session = await auth();
-  if (!session) permanentRedirect("/sign-in");
+  if (!session) redirect("/sign-in");
 
   const name = session.user?.name?.split(" ")[0] || "there";
 

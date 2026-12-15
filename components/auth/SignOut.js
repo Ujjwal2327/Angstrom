@@ -8,7 +8,7 @@ export default function SignOut({ isFull }) {
     <form
       action={async () => {
         "use server";
-        await signOut();
+        await signOut({ redirectTo: "/" });
       }}
     >
       <Button

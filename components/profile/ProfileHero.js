@@ -67,7 +67,7 @@ export default function ProfileHero({ user, isOwner, isCreator }) {
                 <Pencil size={11} />
                 edit portfolio
               </Link>
-            ) : (
+            ) : user.showEmail ? (
               <Link
                 href={`mailto:${user.email}`}
                 className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-primary transition-colors border-b border-border hover:border-primary pb-0.5"
@@ -75,7 +75,7 @@ export default function ProfileHero({ user, isOwner, isCreator }) {
                 <Mail size={11} />
                 say hello
               </Link>
-            )}
+            ) : null}
             {isCreator && (
               <span className="font-mono text-[10px] uppercase tracking-wider text-primary bg-primary/10 border border-primary/25 px-2 py-1 rounded-sm">
                 creator of angstrom

@@ -6,6 +6,8 @@ import {
 } from "@/components/ui/sheet";
 import TopMenuItemsList from "./TopMenuItemsList";
 import BottomMenuItemsList from "./BottomMenuItemsList";
+import HeaderNav from "./HeaderNav";
+import CommandPalette from "./CommandPalette";
 import { Menu } from "lucide-react";
 import { auth } from "@/auth";
 import { Suspense } from "react";
@@ -19,20 +21,25 @@ export default async function Navbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 h-14 glass border-b border-border/50">
       <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
-        {/* Left — logo + wordmark */}
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 flex-shrink-0 group"
-          aria-label="Angstrom home"
-        >
-          <Logo />
-          <span className="font-mono font-bold text-sm tracking-wide text-foreground group-hover:text-primary transition-colors duration-200">
-            Angstrom
-          </span>
-        </Link>
+        {/* Left — logo + wordmark, then tool links from md up */}
+        <div className="flex items-center gap-6 min-w-0">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 flex-shrink-0 group"
+            aria-label="Angstrom home"
+          >
+            <Logo />
+            <span className="font-mono font-bold text-sm tracking-wide text-foreground group-hover:text-primary transition-colors duration-200">
+              Angstrom
+            </span>
+          </Link>
+          <HeaderNav />
+        </div>
 
-        {/* Right — GitHub link + hamburger */}
+        {/* Right — command palette, GitHub link, menu */}
         <div className="flex items-center gap-3">
+          <CommandPalette signedIn={Boolean(session?.user?.email)} />
+
           <Link
             href="https://github.com/Ujjwal2327/Angstrom"
             target="_blank"

@@ -20,6 +20,10 @@ export async function generateMetadata({ params }) {
   return {
     title: `${capitalizeString(username)}'s Portfolio | Angstrom`,
     description: `View ${capitalizeString(username)}'s developer portfolio on Angstrom.`,
+    alternates: {
+      canonical: `/users/${encodeURIComponent(username.toLowerCase())}`,
+    },
+    twitter: { card: "summary_large_image" },
     openGraph: {
       title: `${capitalizeString(username)}'s Portfolio`,
       description: `Developer portfolio built with Angstrom`,
@@ -169,7 +173,10 @@ export default async function UserPage({ params }) {
         )
       )}
 
-      <FooterCta email={user.email} />
+      <FooterCta
+        email={user.showEmail ? user.email : null}
+        profiles={user.profiles}
+      />
     </div>
   );
 }

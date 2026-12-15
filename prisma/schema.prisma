@@ -24,6 +24,9 @@ model User {
   firstname    String?
   lastname     String?
   pic          String?
+  // Public profile shows the email (say-hello link, footer, structured data)
+  // only when true.
+  showEmail    Boolean      @default(false)
   about        String?
   achievements String?
   profiles     Json?

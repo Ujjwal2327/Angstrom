@@ -1,0 +1,136 @@
+/* components/navbar/CommandPalette.css
+   Plain CSS on purpose: these rules style cmdk's own attributes
+   ([cmdk-group-heading], data-selected) and must not depend on Tailwind
+   generating classes for a file it may not have rescanned. Colors come from
+   the theme tokens in globals.css, so light and dark both work. */
+
+.cmdk-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 3rem 0 1.125rem;
+  border-bottom: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+.cmdk-input {
+  flex: 1;
+  min-width: 0;
+  height: 3.5rem;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 1rem;
+  color: hsl(var(--foreground));
+}
+
+.cmdk-input::placeholder {
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+
+.cmdk-list {
+  max-height: min(24rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.cmdk-empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.cmdk-root [cmdk-group-heading] {
+  padding: 0.875rem 1.125rem 0.375rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.65rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground) / 0.65);
+  user-select: none;
+}
+
+.cmdk-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1.125rem;
+  font-size: 0.875rem;
+  color: hsl(var(--foreground) / 0.8);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cmdk-item[data-selected="true"] {
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+}
+
+/* Accent bar on the active row, the same "you are here" cue as the
+   dot nav on profiles. */
+.cmdk-item[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: hsl(var(--primary));
+}
+
+.cmdk-icon {
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+
+.cmdk-item[data-selected="true"] .cmdk-icon {
+  opacity: 1;
+}
+
+.cmdk-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmdk-hint {
+  margin-left: auto;
+  padding-left: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+
+.cmdk-footer {
+  display: none;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.625rem 1.125rem;
+  border-top: 1px solid hsl(var(--border));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.65rem;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+.cmdk-footer kbd {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-right: 0.25rem;
+  padding: 0.125rem 0.3rem;
+  text-align: center;
+  border: 1px solid hsl(var(--border));
+  border-radius: 3px;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground) / 0.75);
+}
+
+@media (min-width: 640px) {
+  .cmdk-footer {
+    display: flex;
+  }
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { usernameSchema } from "./usernameSchema";
 import { projectSchema } from "./projectSchema";
 import { educationSchema } from "./educationSchema";
 import { experienceSchema } from "./experienceSchema";
@@ -7,21 +8,15 @@ import { default_user_pic, defaultSectionOrder } from "@/constants";
 
 export const formSchema = z.object({
   email: z.string().trim().email({ message: "Invalid email" }),
-  username: z
-    .string()
-    .trim()
-    .min(2, { message: "Username must be at least 2 characters." })
-    .max(15, { message: "Username must be at most 15 characters." })
-    .refine((username) => !/\s/.test(username), {
-      message: "Username must not contain spaces.",
-    })
-    .transform((username) => username.toLowerCase()),
+  username: usernameSchema,
   about: z.string().trim().optional(),
   pic: z
     .string()
     .trim()
     .optional()
     .transform((val) => resolveUrl(val, default_user_pic)),
+  // Public profile shows the email only when this is true (default: hidden).
+  showEmail: z.boolean().default(false),
   firstname: z.string().trim().optional(),
   lastname: z.string().trim().optional(),
   achievements: z

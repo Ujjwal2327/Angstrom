@@ -18,9 +18,9 @@ export default function BottomMenuItemsList({ session }) {
   const { user, setUser } = useStore();
 
   useEffect(() => {
-    const getUser = async (email) => {
+    const getUser = async () => {
       try {
-        const response = await fetch(`/api/user?email=${email}`);
+        const response = await fetch("/api/user");
         const data = await readJson(response);
         if (data.user) setUser(data.user);
         else if (data.error) throw new Error(data.error);
@@ -28,7 +28,7 @@ export default function BottomMenuItemsList({ session }) {
         toast.error(error.message);
       }
     };
-    if (session?.user?.email && !user) getUser(session.user.email);
+    if (session?.user?.email && !user) getUser();
     else if (!session) setUser(null);
   }, [session, user, setUser]);
 

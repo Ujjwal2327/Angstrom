@@ -18,15 +18,10 @@ import { toast } from "sonner";
 import { useState } from "react";
 import Spinner from "@/components/ui/Spinner";
 import { readJson } from "@/lib/readJson";
+import { usernameSchema } from "@/components/forms/ProfileForm/schemas/usernameSchema";
 
 const FormSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(2, { message: "Must be at least 2 characters." })
-    .max(15, { message: "Must be at most 15 characters." })
-    .refine((u) => !/\s/.test(u), { message: "No spaces allowed." })
-    .transform((u) => u.toLowerCase()),
+  username: usernameSchema,
 });
 
 export default function RegisterForm({ session }) {

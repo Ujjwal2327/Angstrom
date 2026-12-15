@@ -4,10 +4,10 @@ $projectRoot = (Get-Location).Path
 
 $excludeDirs = @(
     ".next",
+    "ALL FILES",
     "node_modules",
     "public",
     "docs",
-    "ALL FILES",
     ".git",
     "prisma/migrations"
 )

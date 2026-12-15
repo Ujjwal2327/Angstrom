@@ -21,6 +21,7 @@ export function getFormDefaultValues(user) {
     lastname: user.lastname || "",
     pic: resolveUrl(user.pic, default_user_pic),
     about: user.about || "",
+    showEmail: Boolean(user.showEmail),
     achievements: user.achievements || "",
     skills: user.skills || [],
     // Falls back to the default (education last) whenever the saved order

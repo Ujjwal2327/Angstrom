@@ -1,7 +1,7 @@
 // app/(auth)/sign-in/page.js
 import { auth } from "@/auth";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
-import { permanentRedirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
   SquareDashedBottomCode,
@@ -27,7 +27,7 @@ const perks = [
 
 export default async function SignInPage() {
   const session = await auth();
-  if (session) permanentRedirect("/");
+  if (session) redirect("/");
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-3.5rem)] -m-10 px-5">

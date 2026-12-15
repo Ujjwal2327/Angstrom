@@ -344,6 +344,7 @@ export async function updateUser(data, throwable = false) {
             firstname: data.firstname,
             lastname: data.lastname,
             pic: data.pic,
+            showEmail: data.showEmail,
             about: data.about,
             // Sanitized here — not just in the client's zod schema — because
             // this is the one place every save funnels through, and the

@@ -122,7 +122,7 @@ function EducationRow({ item, index, control, remove }) {
               <FormControl>
                 <Input
                   {...field}
-                  placeholder="Start Date (e.g., Aug 2024)"
+                  placeholder="End Date (e.g., Aug 2024)"
                   className={fieldInputClass}
                 />
               </FormControl>

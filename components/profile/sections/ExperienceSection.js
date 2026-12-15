@@ -48,7 +48,7 @@ export default function ExperienceSection({ id, index, experience, noBorder }) {
               </h3>
 
               {item.about && (
-                <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xl break-words sm:max-h-0 sm:opacity-0 sm:overflow-hidden sm:group-hover:max-h-32 sm:group-hover:opacity-100 sm:group-hover:mt-2 transition-[max-height,opacity,margin-top] duration-300 ease-in-out">
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xl break-words whitespace-pre-line">
                   {item.about}
                 </p>
               )}

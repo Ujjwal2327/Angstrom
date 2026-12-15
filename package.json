@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node helpers/generateTasksTree.js && next dev",
-    "build": "node helpers/generateTasksTree.js && prisma migrate deploy && next build",
+    "build": "node helpers/generateTasksTree.js && prisma migrate deploy && prisma generate && next build",
     "db:copy": "node --env-file=.env.migrate scripts/copy-database.mjs",
     "start": "next start",
     "lint": "eslint .",

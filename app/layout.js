@@ -9,6 +9,9 @@ import { Analytics } from "@vercel/analytics/react";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_BASE_URL || "https://angstrom.vercel.app",
+  ),
   title: "Angstrom — Developer Toolbox & Portfolio",
   description:
     "Code snapshots, diff viewer, JSON slicer, markdown editor, and a portfolio builder — all in one place for developers.",
@@ -23,13 +26,12 @@ export const metadata = {
     "github profile builder",
     "ray.so alternative",
   ],
-  url: "https://angstrom.vercel.app/",
-  canonical: "https://angstrom.vercel.app/",
   robots: "index, follow",
-  author: "Ujjwal",
+  authors: [{ name: "Ujjwal" }],
   publisher: "Ujjwal",
-  lang: "en",
 };
+
+const lang = "en";
 
 export default function RootLayout({ children }) {
   return (
@@ -42,7 +44,7 @@ export default function RootLayout({ children }) {
     // intentional, otherwise it logs a console warning on every route
     // transition. Official fix: https://nextjs.org/docs/messages/missing-data-scroll-behavior
     <html
-      lang={metadata.lang}
+      lang={lang}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
