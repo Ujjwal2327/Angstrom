@@ -116,6 +116,19 @@
   }
 }
 
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* `html body[...]` is more specific than Radix's injected
+     `body[data-scroll-locked]`, so this wins regardless of load order. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────────────────
    SCROLLBAR
 ───────────────────────────────────────────────────────────────────────────── */

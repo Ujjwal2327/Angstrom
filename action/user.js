@@ -193,7 +193,7 @@ export async function getUserByEmail(email, throwable = false) {
   } catch (error) {
     return handleCaughtActionError(
       "Error fetching user",
-      error.message,
+      error,
       throwable,
       null,
     );
@@ -223,7 +223,7 @@ export async function getUserByUsername(username, throwable = false) {
   } catch (error) {
     return handleCaughtActionError(
       "Error fetching user",
-      error.message,
+      error,
       throwable,
       null,
     );
@@ -266,7 +266,7 @@ export async function createUser(data, throwable = false) {
   } catch (error) {
     return handleCaughtActionError(
       "Error creating user",
-      error.message,
+      error,
       throwable,
       null,
     );
@@ -375,7 +375,7 @@ export async function updateUser(data, throwable = false) {
   } catch (error) {
     return handleCaughtActionError(
       "Error updating user",
-      error.message,
+      error,
       throwable,
       null,
     );
@@ -388,7 +388,7 @@ export async function getAllUsers(throwable = false) {
   } catch (error) {
     return handleCaughtActionError(
       "Error fetching users",
-      error.message,
+      error,
       throwable,
       [],
     );

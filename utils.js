@@ -7,26 +7,28 @@ export function extractFirstLetters(str) {
     .join("");
 }
 
+export class ActionError extends Error {}
+
 export function handleActionError(errorMessage, throwable, returnValue) {
-  if (throwable) throw new Error(errorMessage);
+  if (throwable) throw new ActionError(errorMessage);
   else {
     console.error(errorMessage);
     return returnValue;
   }
 }
 
+// `error` is the caught error object, not its message. An ActionError was
+// written for people, so it is rethrown as-is; anything else (Prisma,
+// network) is only logged here and replaced by errorMessageStart.
 export function handleCaughtActionError(
   errorMessageStart,
-  errorMessage,
+  error,
   throwable,
   returnValue,
 ) {
-  errorMessage = errorMessage
-    ? `${errorMessageStart}: ${errorMessage}`
-    : errorMessageStart;
-  console.error(errorMessage);
-  if (throwable) throw new Error(errorMessage);
-  else return returnValue;
+  console.error(`${errorMessageStart}: ${error?.message ?? error}`);
+  if (!throwable) return returnValue;
+  throw error instanceof ActionError ? error : new Error(errorMessageStart);
 }
 
 // BUGFIX: previously did `url.trim()` with no null check, so any user with a

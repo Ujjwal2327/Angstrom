@@ -3,6 +3,8 @@ import { z } from "zod";
 import { createUser, getUserByEmail, updateUser } from "@/action/user";
 import { auth } from "@/auth";
 import { formSchema } from "@/components/forms/ProfileForm/schemas/formSchema";
+import { rateLimit } from "@/lib/rateLimit";
+import { ActionError } from "@/utils";
 import { NextResponse } from "next/server";
 
 // Saving can need more than 10s on a cold start.
@@ -14,6 +16,14 @@ const NO_CACHE = {
   "CDN-Cache-Control": "no-store",
 };
 
+// Per signed-in person, per minute. Reads are generous because the menu and
+// the command palette each fetch the profile once per page load; writes are
+// tight because a person only saves by hand.
+const LIMITS = {
+  read: { limit: 60, windowSec: 60 },
+  write: { limit: 10, windowSec: 60 },
+};
+
 // Only these fields may be set at sign-up. Zod drops every other key.
 const registerSchema = z.object({
   username: formSchema.shape.username,
@@ -22,31 +32,86 @@ const registerSchema = z.object({
   pic: z.string().trim().url().nullish(),
 });
 
-const reply = (body, status = 200) =>
-  NextResponse.json(body, { status, headers: NO_CACHE });
+const reply = (body, status = 200, headers = {}) =>
+  NextResponse.json(body, {
+    status,
+    headers: { ...NO_CACHE, ...headers },
+  });
 
-const unauthorized = () => reply({ error: "You must be signed in to do this." }, 401);
+const unauthorized = () =>
+  reply({ error: "You must be signed in to do this." }, 401);
 
 const invalid = (error) => {
   const issue = error.issues[0];
   return reply({ error: `${issue.path.join(".")}: ${issue.message}` }, 400);
 };
 
-const failed = (error) =>
-  reply({ error: error.message || "An unexpected error occurred." }, 400);
+// ActionError messages are written for people ("Username already taken.")
+// and are passed through. Anything else (a Prisma or network error) is logged
+// here and replaced with a generic message, so internals never reach the
+// browser.
+const failed = (error) => {
+  if (error instanceof ActionError) return reply({ error: error.message }, 400);
+  console.error("[api/user] unexpected error:", error);
+  return reply(
+    { error: "Something went wrong on our side. Please try again." },
+    500,
+  );
+};
+
+// Signed-in check plus rate limit, in that order, so signed-out requests
+// never touch Redis. Returns { email } to continue or { response } to stop.
+async function guard(kind) {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) return { response: unauthorized() };
+
+  const { limit, windowSec } = LIMITS[kind];
+  const { ok, retryAfter } = await rateLimit(
+    `user-api:${kind}:${email}`,
+    limit,
+    windowSec,
+  );
+  if (!ok) {
+    return {
+      response: reply(
+        { error: "Too many requests. Please wait a moment and try again." },
+        429,
+        { "Retry-After": String(retryAfter) },
+      ),
+    };
+  }
+  return { email };
+}
+
+// A malformed or non-object body is the caller's mistake (400), not a
+// server error.
+async function readBody(request) {
+  try {
+    const body = await request.json();
+    return body && typeof body === "object" && !Array.isArray(body)
+      ? body
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+const badBody = () =>
+  reply({ error: "Request body must be a JSON object." }, 400);
 
 export async function POST(request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) return unauthorized();
+    const { email, response } = await guard("write");
+    if (response) return response;
 
-    const parsed = registerSchema.safeParse(await request.json());
+    const body = await readBody(request);
+    if (!body) return badBody();
+
+    const parsed = registerSchema.safeParse(body);
     if (!parsed.success) return invalid(parsed.error);
 
-    const user = await createUser(
-      { ...parsed.data, email: session.user.email },
-      true,
-    );
+    const user = await createUser({ ...parsed.data, email }, true);
     return reply({ user }, 201);
   } catch (error) {
     return failed(error);
@@ -56,10 +121,10 @@ export async function POST(request) {
 // Returns only the signed-in person's own record. Any ?email= is ignored.
 export async function GET() {
   try {
-    const session = await auth();
-    if (!session?.user?.email) return unauthorized();
+    const { email, response } = await guard("read");
+    if (response) return response;
 
-    const user = await getUserByEmail(session.user.email, true);
+    const user = await getUserByEmail(email, true);
     return reply({ user });
   } catch (error) {
     return failed(error);
@@ -68,15 +133,15 @@ export async function GET() {
 
 export async function PUT(request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) return unauthorized();
+    const { email, response } = await guard("write");
+    if (response) return response;
+
+    const body = await readBody(request);
+    if (!body) return badBody();
 
     // Validate on the server. Unknown keys (id, userId, nested relation
     // writes) are removed here, at every level.
-    const parsed = formSchema.safeParse({
-      ...(await request.json()),
-      email: session.user.email,
-    });
+    const parsed = formSchema.safeParse({ ...body, email });
     if (!parsed.success) return invalid(parsed.error);
 
     const user = await updateUser(parsed.data, true);

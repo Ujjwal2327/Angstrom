@@ -1,8 +1,10 @@
 "use client";
 // components/navbar/HeaderNav.js
 //
-// Tool links shown directly in the header from the md breakpoint up. Below
+// Tool links shown directly in the header from the lg breakpoint up. Below
 // that they stay in the menu sheet (TopMenuItemsList) and the command palette.
+// Moved from md to lg so the links, search, GitHub icon and account control
+// all fit without crowding at tablet widths.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,7 +14,7 @@ export default function HeaderNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Tools" className="hidden md:flex items-center gap-1">
+    <nav aria-label="Tools" className="hidden lg:flex items-center gap-1">
       {menuItems.top.map((item) => {
         const isActive = pathname.startsWith(item.path);
         return (
