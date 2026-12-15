@@ -1,7 +1,12 @@
 // app/api/user/route.js
+import { z } from "zod";
 import { createUser, getUserByEmail, updateUser } from "@/action/user";
 import { auth } from "@/auth";
+import { formSchema } from "@/components/forms/ProfileForm/schemas/formSchema";
 import { NextResponse } from "next/server";
+
+// Saving can need more than 10s on a cold start.
+export const maxDuration = 60;
 
 // Shared no-cache headers — user data must never be served stale.
 const NO_CACHE = {
@@ -9,72 +14,74 @@ const NO_CACHE = {
   "CDN-Cache-Control": "no-store",
 };
 
+// Only these fields may be set at sign-up. Zod drops every other key.
+const registerSchema = z.object({
+  username: formSchema.shape.username,
+  firstname: z.string().trim().max(100).nullish(),
+  lastname: z.string().trim().max(100).nullish(),
+  pic: z.string().trim().url().nullish(),
+});
+
+const reply = (body, status = 200) =>
+  NextResponse.json(body, { status, headers: NO_CACHE });
+
+const unauthorized = () => reply({ error: "You must be signed in to do this." }, 401);
+
+const invalid = (error) => {
+  const issue = error.issues[0];
+  return reply({ error: `${issue.path.join(".")}: ${issue.message}` }, 400);
+};
+
+const failed = (error) =>
+  reply({ error: error.message || "An unexpected error occurred." }, 400);
+
 export async function POST(request) {
   try {
-    // BUGFIX (security): previously trusted `email` straight from the
-    // request body, so anyone could POST an arbitrary email/username and
-    // create a user record for an identity they don't control. `email` now
-    // always comes from the verified server-side session, never the body.
     const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "You must be signed in to do this." },
-        { status: 401, headers: NO_CACHE },
-      );
-    }
+    if (!session?.user?.email) return unauthorized();
 
-    const body = await request.json();
-    const user = await createUser({ ...body, email: session.user.email }, true);
-    return NextResponse.json({ user }, { status: 201, headers: NO_CACHE });
-  } catch (error) {
-    return NextResponse.json(
-      { error: error.message || "An unexpected error occurred." },
-      { status: 400, headers: NO_CACHE },
+    const parsed = registerSchema.safeParse(await request.json());
+    if (!parsed.success) return invalid(parsed.error);
+
+    const user = await createUser(
+      { ...parsed.data, email: session.user.email },
+      true,
     );
+    return reply({ user }, 201);
+  } catch (error) {
+    return failed(error);
   }
 }
 
-export async function GET(request) {
+// Returns only the signed-in person's own record. Any ?email= is ignored.
+export async function GET() {
   try {
-    const email = request.nextUrl.searchParams.get("email");
-    if (!email) {
-      return NextResponse.json(
-        { error: "Missing required 'email' query parameter." },
-        { status: 400, headers: NO_CACHE },
-      );
-    }
-    const user = await getUserByEmail(email, true);
-    return NextResponse.json({ user }, { headers: NO_CACHE });
+    const session = await auth();
+    if (!session?.user?.email) return unauthorized();
+
+    const user = await getUserByEmail(session.user.email, true);
+    return reply({ user });
   } catch (error) {
-    return NextResponse.json(
-      { error: error.message || "An unexpected error occurred." },
-      { status: 400, headers: NO_CACHE },
-    );
+    return failed(error);
   }
 }
 
 export async function PUT(request) {
   try {
-    // BUGFIX (security): previously trusted `email` straight from the
-    // request body as the lookup key for which user to update, so anyone
-    // could PUT a different user's `email` and overwrite that user's
-    // profile. `email` now always comes from the verified server-side
-    // session, overriding whatever the client sent.
     const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "You must be signed in to do this." },
-        { status: 401, headers: NO_CACHE },
-      );
-    }
+    if (!session?.user?.email) return unauthorized();
 
-    const body = await request.json();
-    const user = await updateUser({ ...body, email: session.user.email }, true);
-    return NextResponse.json({ user }, { headers: NO_CACHE });
+    // Validate on the server. Unknown keys (id, userId, nested relation
+    // writes) are removed here, at every level.
+    const parsed = formSchema.safeParse({
+      ...(await request.json()),
+      email: session.user.email,
+    });
+    if (!parsed.success) return invalid(parsed.error);
+
+    const user = await updateUser(parsed.data, true);
+    return reply({ user });
   } catch (error) {
-    return NextResponse.json(
-      { error: error.message || "An unexpected error occurred." },
-      { status: 400, headers: NO_CACHE },
-    );
+    return failed(error);
   }
 }

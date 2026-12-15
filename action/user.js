@@ -1,7 +1,11 @@
 // action/user.js
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
-import { handleRedisOperation, updateUserCache } from "@/lib/redis";
+import {
+  handleRedisOperation,
+  updateUserCache,
+  invalidateUserCache,
+} from "@/lib/redis";
 import {
   handleActionError,
   handleCaughtActionError,
@@ -293,7 +297,6 @@ export async function updateUser(data, throwable = false) {
         where: { username: data.username },
       });
       if (collision) {
-        await updateUserCache(collision);
         return handleActionError("Username already taken.", throwable, null);
       }
     }
@@ -319,6 +322,7 @@ export async function updateUser(data, throwable = false) {
       isSameEducation,
     );
 
+    await invalidateUserCache(user.email, user.username);
     const updatedUser = await prisma.$transaction(
       async (tx) => {
         // BUGFIX (unnecessary writes): this used to unconditionally wipe

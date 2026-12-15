@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useState } from "react";
 import Spinner from "@/components/ui/Spinner";
+import { readJson } from "@/lib/readJson";
 
 const FormSchema = z.object({
   username: z
@@ -50,7 +51,7 @@ export default function RegisterForm({ session }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (data.user) {
         toast.success("Welcome to Angstrom!");

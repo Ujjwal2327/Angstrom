@@ -24,6 +24,7 @@ import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
 import { isSameObject } from "@/utils";
 import { CheckCircle } from "lucide-react";
+import { readJson } from "@/lib/readJson";
 
 export default function ProfileForm({ user }) {
   const [loading, setLoading] = useState(false);
@@ -75,7 +76,7 @@ export default function ProfileForm({ user }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formdata),
       });
-      const data = await response.json();
+      const data = await readJson(response);
       if (data.user) {
         setUser(data.user);
         toast.success("Portfolio saved.", {
