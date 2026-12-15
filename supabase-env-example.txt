@@ -1,0 +1,14 @@
+# 1) Put these two in .env (local) and in Vercel, replacing the Neon values.
+#    Copy the real strings from the Supabase dashboard > Connect.
+#    Use a database password with letters and digits only.
+
+# Transaction pooler, port 6543: used by the running app.
+DATABASE_URL="postgresql://postgres.PROJECT_REF:PASSWORD@aws-N-REGION.pooler.supabase.com:6543/postgres?pgbouncer=true"
+
+# Session pooler, port 5432: used by migrations.
+# (Not the db.PROJECT_REF.supabase.co host: that one needs IPv6.)
+DIRECT_URL="postgresql://postgres.PROJECT_REF:PASSWORD@aws-N-REGION.pooler.supabase.com:5432/postgres"
+
+# 2) Only for copying your data: put these two in a new file named .env.migrate
+# SOURCE_DATABASE_URL="your current Neon PRODUCTION DIRECT_URL"
+# TARGET_DATABASE_URL="the Supabase session pooler string, port 5432"

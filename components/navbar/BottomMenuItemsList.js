@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import useStore from "@/stores/useStore";
 import { toast } from "sonner";
 import { extractFirstLetters, resolveUrl } from "@/utils";
+import { readJson } from "@/lib/readJson";
 import { SheetClose } from "@/components/ui/sheet";
 import { LogOut, UserCircle } from "lucide-react";
 import { FaGoogle } from "react-icons/fa";
@@ -20,7 +21,7 @@ export default function BottomMenuItemsList({ session }) {
     const getUser = async (email) => {
       try {
         const response = await fetch(`/api/user?email=${email}`);
-        const data = await response.json();
+        const data = await readJson(response);
         if (data.user) setUser(data.user);
         else if (data.error) throw new Error(data.error);
       } catch (error) {

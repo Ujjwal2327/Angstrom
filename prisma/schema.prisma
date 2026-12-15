@@ -8,10 +8,9 @@ generator client {
   engineType = "library"
 }
 
-// `url`       → pooled connection (Neon PgBouncer). Handles all regular queries.
-// `directUrl` → direct connection (no pooler). Required for Prisma migrations
-//               and interactive $transaction calls that hold a connection open.
-// Add DIRECT_URL to your .env — same as DATABASE_URL but without &pgbouncer=true.
+// `url`       -> Supabase transaction pooler (port 6543, ?pgbouncer=true). The app.
+// `directUrl` -> Supabase session pooler (port 5432). Prisma migrations.
+// See supabase-env-example.txt.
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
