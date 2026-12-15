@@ -43,8 +43,16 @@ const CONTENT_WIDTH = size.width - PAD_X * 2;
 // as .woff.
 const FONT_CDN = "https://cdn.jsdelivr.net/npm/@fontsource";
 const FONT_FILES = [
-  { name: "Inter", weight: 400, path: "inter@5/files/inter-latin-400-normal.woff" },
-  { name: "Inter", weight: 800, path: "inter@5/files/inter-latin-800-normal.woff" },
+  {
+    name: "Inter",
+    weight: 400,
+    path: "inter@5/files/inter-latin-400-normal.woff",
+  },
+  {
+    name: "Inter",
+    weight: 800,
+    path: "inter@5/files/inter-latin-800-normal.woff",
+  },
   {
     name: "JetBrains Mono",
     weight: 500,
@@ -64,7 +72,10 @@ function loadFonts() {
         return { name, weight, style: "normal", data: await res.arrayBuffer() };
       }),
     ).catch((error) => {
-      console.error("[og] font download failed, using fallback:", error.message);
+      console.error(
+        "[og] font download failed, using fallback:",
+        error.message,
+      );
       fontsPromise = undefined; // let the next request retry
       return undefined;
     });
@@ -225,7 +236,8 @@ export default async function Image({ params }) {
   const first = user.firstname || user.username;
   const last = user.lastname || "";
   const longest = Math.max(first.length, last.length);
-  const nameSize = longest <= 8 ? 124 : longest <= 11 ? 108 : longest <= 14 ? 90 : 72;
+  const nameSize =
+    longest <= 8 ? 124 : longest <= 11 ? 108 : longest <= 14 ? 90 : 72;
   const about = clamp(user.about, 110);
   const { fitted: skills, hidden } = fitSkills(user.skills || []);
   const initial = (first[0] || "A").toUpperCase();
@@ -315,7 +327,9 @@ export default async function Image({ params }) {
           }}
         >
           <div style={{ display: "flex", color: FG }}>{first}</div>
-          {last ? <div style={{ display: "flex", color: ACCENT }}>{last}</div> : null}
+          {last ? (
+            <div style={{ display: "flex", color: ACCENT }}>{last}</div>
+          ) : null}
         </div>
         {about ? (
           <div
@@ -342,7 +356,13 @@ export default async function Image({ params }) {
             </div>
           ))}
           {hidden > 0 ? (
-            <div style={{ ...chip, color: ACCENT, borderColor: "rgba(34,211,238,0.4)" }}>
+            <div
+              style={{
+                ...chip,
+                color: ACCENT,
+                borderColor: "rgba(34,211,238,0.4)",
+              }}
+            >
               {`+${hidden}`}
             </div>
           ) : null}
@@ -367,4 +387,3 @@ export default async function Image({ params }) {
     options,
   );
 }
-</document_content>
