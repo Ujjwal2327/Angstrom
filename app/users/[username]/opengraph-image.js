@@ -1,67 +1,78 @@
 // app/users/[username]/opengraph-image.js
 //
-// Social preview card for every profile (shown when a profile link is shared
-// on LinkedIn, X, Slack, WhatsApp, Telegram, ...). Next.js wires this file into
-// the page's <meta property="og:image"> automatically.
+// Social preview card for every profile (WhatsApp, LinkedIn, X, Slack,
+// Telegram, ...). Next.js wires this file into <meta property="og:image">.
 //
-// Deliberately uses only text from the profile: name, handle, a short bio and
-// the first few skills. It does not fetch the profile picture (a user-supplied
-// URL the server would have to download) and never includes the email.
+// What this version changes
+//   1. Fonts load over the network on first use (Inter + JetBrains Mono from
+//      jsDelivr's @fontsource mirror), so no /assets folder or .ttf files are
+//      needed. They are cached in memory per server instance. A failed
+//      download is NOT cached, so the next request tries again; if fonts are
+//      unavailable the card still renders with Satori's built-in font.
+//   2. The layout now mirrors the profile page's hero: @handle, first name in
+//      white, last name in cyan, bio under it.
+//   3. One bold element: the initial as a huge ghost letter bleeding off the
+//      right edge (same trick as ProfileHero), plus a wavelength line along
+//      the bottom, the app's "Å" motif.
+//   4. Still text only: no profile picture fetch, never the email.
 //
-// WHAT CHANGED vs the previous version
-//   1. Real fonts. Without a font passed to ImageResponse, Satori falls back
-//      to one regular-weight font and silently ignores fontWeight: 700, which
-//      is why the name looked thin. Put Inter-Regular.ttf and Inter-Bold.ttf
-//      in /assets (see README note below). If they are missing the card still
-//      renders, just with the fallback font.
-//   2. The URL moved to the top row and never wraps. Before, it shared the
-//      bottom row with the skills, got squeezed, and broke onto two lines.
-//   3. The bottom row holds only skills, on one line, and only as many as fit.
-//   4. Larger name and bio, and the bio is shorter so it ends cleanly.
-//
-// FONT FILES: download Inter from https://fonts.google.com/specimen/Inter
-// (or https://rsms.me/inter/) and copy these two files to /assets:
-//   assets/Inter-Regular.ttf
-//   assets/Inter-Bold.ttf
-// Satori reads TTF, OTF and WOFF. It cannot read WOFF2.
+// Latin subsets are used for the fonts, so names with non-Latin letters
+// (e.g. Devanagari) fall back to Satori's default glyphs for those letters.
 
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getUserByUsername } from "@/action/user";
 
 export const alt = "Developer portfolio on Angstrom";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+// Profiles change; refresh the card at most once an hour.
+export const revalidate = 3600;
 
-const BG = "#0a1114";
-const SURFACE = "#0f1a1e";
+const BG = "#070d10";
 const FG = "#f2f7f8";
-const MUTED = "#a3b2b8";
-const ACCENT = "#06d8f9";
-const LINE = "#2b4048";
+const MUTED = "#9fb0b7";
+const ACCENT = "#22d3ee";
+const LINE = "#24383f";
 
 const PAD_X = 72;
+const PAD_Y = 56;
 const CONTENT_WIDTH = size.width - PAD_X * 2;
 
-// Read once per server instance, not once per image.
+// ── Fonts ───────────────────────────────────────────────────────────────────
+// Satori reads TTF, OTF and WOFF (not WOFF2), which is what @fontsource ships
+// as .woff.
+const FONT_CDN = "https://cdn.jsdelivr.net/npm/@fontsource";
+const FONT_FILES = [
+  { name: "Inter", weight: 400, path: "inter@5/files/inter-latin-400-normal.woff" },
+  { name: "Inter", weight: 800, path: "inter@5/files/inter-latin-800-normal.woff" },
+  {
+    name: "JetBrains Mono",
+    weight: 500,
+    path: "jetbrains-mono@5/files/jetbrains-mono-latin-500-normal.woff",
+  },
+];
+
 let fontsPromise;
 function loadFonts() {
-  fontsPromise ??= Promise.all([
-    readFile(join(process.cwd(), "assets/Inter-Regular.ttf")),
-    readFile(join(process.cwd(), "assets/Inter-Bold.ttf")),
-  ])
-    .then(([regular, bold]) => [
-      { name: "Inter", data: regular, weight: 400, style: "normal" },
-      { name: "Inter", data: bold, weight: 700, style: "normal" },
-    ])
-    .catch((error) => {
-      console.error("[og] fonts not found, using fallback:", error.message);
+  if (!fontsPromise) {
+    fontsPromise = Promise.all(
+      FONT_FILES.map(async ({ name, weight, path }) => {
+        const res = await fetch(`${FONT_CDN}/${path}`, {
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+        return { name, weight, style: "normal", data: await res.arrayBuffer() };
+      }),
+    ).catch((error) => {
+      console.error("[og] font download failed, using fallback:", error.message);
+      fontsPromise = undefined; // let the next request retry
       return undefined;
     });
+  }
   return fontsPromise;
 }
 
+// ── Helpers ─────────────────────────────────────────────────────────────────
 function siteHost() {
   try {
     return new URL(
@@ -80,34 +91,94 @@ function clamp(text, max) {
   return `${cut.slice(0, lastSpace > max * 0.6 ? lastSpace : cut.length).trimEnd()}…`;
 }
 
-// Adds skills left to right until the estimated width runs out, so the row
-// never wraps and never runs under another element. 14px per character is a
-// slightly generous estimate for Inter at 24px.
+// Adds skills left to right until the row is full, always leaving room for a
+// "+N" chip when some are left out. 14px per character is a slightly generous
+// estimate for JetBrains Mono at 22px.
+const CHIP_PAD = 40; // horizontal padding + border
+const CHIP_GAP = 12;
+const MORE_CHIP_WIDTH = 84;
 function fitSkills(skills, budget = CONTENT_WIDTH) {
+  const widthOf = (s) => s.length * 14 + CHIP_PAD + CHIP_GAP;
   const fitted = [];
   let used = 0;
   for (const skill of skills) {
-    const chipWidth = skill.length * 14 + 36 + 12; // text + padding + gap
-    if (used + chipWidth > budget) break;
+    const w = widthOf(skill);
+    if (used + w > budget) break;
     fitted.push(skill);
-    used += chipWidth;
+    used += w;
   }
-  return fitted;
+  if (fitted.length < skills.length) {
+    while (fitted.length && used + MORE_CHIP_WIDTH > budget) {
+      used -= widthOf(fitted.pop());
+    }
+  }
+  return { fitted, hidden: skills.length - fitted.length };
+}
+
+// A sine wave across the full width: the "Å" (wavelength) motif.
+function wavePath(width, height, cycles, amplitude) {
+  const mid = height / 2;
+  const points = [];
+  for (let x = 0; x <= width; x += 6) {
+    const y = mid + amplitude * Math.sin((x / width) * Math.PI * 2 * cycles);
+    points.push(`${x === 0 ? "M" : "L"}${x} ${y.toFixed(2)}`);
+  }
+  return points.join(" ");
 }
 
 const frame = {
+  position: "relative",
   width: "100%",
   height: "100%",
   display: "flex",
   flexDirection: "column",
   justifyContent: "space-between",
-  padding: `56px ${PAD_X}px`,
+  padding: `${PAD_Y}px ${PAD_X}px`,
+  overflow: "hidden",
   backgroundColor: BG,
-  backgroundImage:
-    "radial-gradient(circle at 92% 0%, rgba(6,216,249,0.22) 0%, rgba(10,17,20,0) 55%)",
+  backgroundImage: [
+    "radial-gradient(circle at 100% 0%, rgba(34,211,238,0.26) 0%, rgba(34,211,238,0) 52%)",
+    "radial-gradient(circle at 0% 100%, rgba(99,102,241,0.16) 0%, rgba(99,102,241,0) 48%)",
+    "linear-gradient(rgba(255,255,255,0.035) 1px, rgba(255,255,255,0) 1px)",
+    "linear-gradient(90deg, rgba(255,255,255,0.035) 1px, rgba(255,255,255,0) 1px)",
+  ].join(", "),
+  backgroundSize: "100% 100%, 100% 100%, 48px 48px, 48px 48px",
   color: FG,
   fontFamily: "Inter",
 };
+
+function BrandMark() {
+  return (
+    <div style={{ display: "flex", alignItems: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 44,
+          height: 44,
+          border: `2px solid ${ACCENT}`,
+          color: ACCENT,
+          fontSize: 28,
+          fontWeight: 800,
+        }}
+      >
+        Å
+      </div>
+      <div
+        style={{
+          display: "flex",
+          marginLeft: 14,
+          fontSize: 30,
+          fontWeight: 800,
+          letterSpacing: -0.5,
+        }}
+      >
+        Angstrom
+      </div>
+    </div>
+  );
+}
 
 function GenericCard() {
   return (
@@ -115,16 +186,16 @@ function GenericCard() {
       <div
         style={{
           display: "flex",
-          fontSize: 160,
-          fontWeight: 700,
+          fontSize: 168,
+          fontWeight: 800,
           color: ACCENT,
-          letterSpacing: -5,
+          letterSpacing: -6,
         }}
       >
         Angstrom
       </div>
       <div
-        style={{ display: "flex", marginTop: 12, fontSize: 38, color: MUTED }}
+        style={{ display: "flex", marginTop: 8, fontSize: 38, color: MUTED }}
       >
         Developer toolbox and portfolio builder
       </div>
@@ -154,13 +225,44 @@ export default async function Image({ params }) {
   const first = user.firstname || user.username;
   const last = user.lastname || "";
   const longest = Math.max(first.length, last.length);
-  const nameSize = longest <= 8 ? 136 : longest <= 11 ? 112 : 88;
-  const about = clamp(user.about, 120);
-  const skills = fitSkills((user.skills || []).slice(0, 8));
+  const nameSize = longest <= 8 ? 124 : longest <= 11 ? 108 : longest <= 14 ? 90 : 72;
+  const about = clamp(user.about, 110);
+  const { fitted: skills, hidden } = fitSkills(user.skills || []);
   const initial = (first[0] || "A").toUpperCase();
+
+  const chip = {
+    display: "flex",
+    alignItems: "center",
+    height: 46,
+    padding: "0 18px",
+    marginRight: CHIP_GAP,
+    border: `1px solid ${LINE}`,
+    backgroundColor: "rgba(255,255,255,0.03)",
+    color: MUTED,
+    fontFamily: "JetBrains Mono",
+    fontWeight: 500,
+    fontSize: 22,
+    whiteSpace: "nowrap",
+  };
 
   return new ImageResponse(
     <div style={frame}>
+      {/* Ghost initial, painted first so everything else sits on top */}
+      <div
+        style={{
+          position: "absolute",
+          right: -36,
+          bottom: -170,
+          display: "flex",
+          fontSize: 760,
+          fontWeight: 800,
+          lineHeight: 1,
+          color: "rgba(34,211,238,0.07)",
+        }}
+      >
+        {initial}
+      </div>
+
       {/* Top row: brand left, profile URL right (never wraps) */}
       <div
         style={{
@@ -169,22 +271,18 @@ export default async function Image({ params }) {
           justifyContent: "space-between",
         }}
       >
+        <BrandMark />
         <div
           style={{
             display: "flex",
-            color: ACCENT,
-            fontSize: 32,
-            fontWeight: 700,
-            letterSpacing: -0.5,
-          }}
-        >
-          Angstrom
-        </div>
-        <div
-          style={{
-            display: "flex",
+            padding: "8px 18px",
+            border: `1px solid ${LINE}`,
+            borderRadius: 999,
+            backgroundColor: "rgba(7,13,16,0.6)",
             color: MUTED,
-            fontSize: 26,
+            fontFamily: "JetBrains Mono",
+            fontWeight: 500,
+            fontSize: 22,
             whiteSpace: "nowrap",
           }}
         >
@@ -192,110 +290,81 @@ export default async function Image({ params }) {
         </div>
       </div>
 
-      {/* Middle: name block + initial */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 48,
-        }}
-      >
+      {/* Middle: handle, name, bio */}
+      <div style={{ display: "flex", flexDirection: "column", maxWidth: 900 }}>
+        <div
+          style={{
+            display: "flex",
+            marginBottom: 18,
+            color: ACCENT,
+            fontFamily: "JetBrains Mono",
+            fontWeight: 500,
+            fontSize: 30,
+          }}
+        >
+          {`@${user.username}`}
+        </div>
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            maxWidth: 780,
+            fontSize: nameSize,
+            fontWeight: 800,
+            lineHeight: 0.98,
+            letterSpacing: -4,
           }}
         >
+          <div style={{ display: "flex", color: FG }}>{first}</div>
+          {last ? <div style={{ display: "flex", color: ACCENT }}>{last}</div> : null}
+        </div>
+        {about ? (
           <div
             style={{
               display: "flex",
-              color: ACCENT,
-              fontSize: 30,
-              marginBottom: 14,
+              marginTop: 26,
+              fontSize: 31,
+              lineHeight: 1.38,
+              color: MUTED,
+              maxWidth: 820,
             }}
           >
-            {`@${user.username}`}
+            {about}
           </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              lineHeight: 1,
-              fontWeight: 700,
-              fontSize: nameSize,
-              letterSpacing: -3,
-            }}
-          >
-            <div style={{ display: "flex", color: FG }}>{first}</div>
-            {last ? (
-              <div style={{ display: "flex", color: ACCENT }}>{last}</div>
-            ) : null}
-          </div>
-          {about ? (
-            <div
-              style={{
-                display: "flex",
-                marginTop: 28,
-                fontSize: 32,
-                lineHeight: 1.35,
-                color: MUTED,
-              }}
-            >
-              {about}
+        ) : null}
+      </div>
+
+      {/* Bottom: skills on one line, then the wavelength line */}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", flexWrap: "nowrap", height: 46 }}>
+          {skills.map((skill) => (
+            <div key={skill} style={chip}>
+              {skill}
+            </div>
+          ))}
+          {hidden > 0 ? (
+            <div style={{ ...chip, color: ACCENT, borderColor: "rgba(34,211,238,0.4)" }}>
+              {`+${hidden}`}
             </div>
           ) : null}
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 240,
-            height: 240,
-            flexShrink: 0,
-            border: `2px solid ${ACCENT}`,
-            backgroundColor: SURFACE,
-            color: ACCENT,
-            fontSize: 160,
-            fontWeight: 700,
-          }}
-        >
-          {initial}
-        </div>
       </div>
 
-      {/* Bottom row: skills only, one line */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "nowrap",
-          overflow: "hidden",
-          height: 48,
-        }}
+      {/* Wavelength line, full bleed along the very bottom */}
+      <svg
+        width={size.width}
+        height={28}
+        viewBox={`0 0 ${size.width} 28`}
+        style={{ position: "absolute", left: 0, bottom: 0 }}
       >
-        {skills.map((skill) => (
-          <div
-            key={skill}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              padding: "0 18px",
-              marginRight: 12,
-              height: 48,
-              border: `1px solid ${LINE}`,
-              color: MUTED,
-              fontSize: 24,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {skill}
-          </div>
-        ))}
-      </div>
+        <path
+          d={wavePath(size.width, 28, 10, 7)}
+          fill="none"
+          stroke="rgba(34,211,238,0.55)"
+          strokeWidth={2}
+        />
+      </svg>
     </div>,
     options,
   );
 }
+</document_content>
