@@ -89,6 +89,29 @@ Bob--x Alice: I am good thanks!
 \`\`\`
 `;
 
+// ── Draft autosave ──────────────────────────────────────────────────────────
+// The draft lives in this browser only. Storage can be missing or throw
+// (private windows, blocked site data), so every access is wrapped and the
+// editor works the same without it.
+const DRAFT_KEY = "angstrom:markdown-draft";
+const DRAFT_SAVE_DELAY_MS = 500;
+
+function readDraft() {
+  try {
+    return window.localStorage.getItem(DRAFT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(text) {
+  try {
+    window.localStorage.setItem(DRAFT_KEY, text);
+  } catch {
+    // Storage full or unavailable: skip, the editor still works.
+  }
+}
+
 function generateGitHubReadme(user) {
   const {
     username,
@@ -201,10 +224,39 @@ function generateGitHubReadme(user) {
 export default function MarkdownEditor({ user }) {
   const router = useRouter();
   const [value, setValue] = useState(defaultMarkdownValue);
+  // False until the saved draft (if any) has been read. Saving waits for it,
+  // so the template can never overwrite a draft on the first render.
+  const [draftReady, setDraftReady] = useState(false);
   const [theme, setTheme] = useState("dark");
   const [previewMode, setPreviewMode] = useState("edit");
   const mermaidCounterRef = useRef(0);
   const mermaidIdRef = useRef(null);
+
+  // Restore the last draft once, after mount (localStorage does not exist
+  // during server rendering, so this cannot be the initial state).
+  useEffect(() => {
+    const saved = readDraft();
+    if (saved !== null) {
+      setValue(saved);
+      if (saved.trim() && saved !== defaultMarkdownValue) {
+        toast.info("Restored your last draft.");
+      }
+    }
+    setDraftReady(true);
+  }, []);
+
+  // Save shortly after typing stops. Closing or reloading the tab inside
+  // that delay is covered by the pagehide listener, which saves right away.
+  useEffect(() => {
+    if (!draftReady) return;
+    const flush = () => writeDraft(value);
+    const timer = setTimeout(flush, DRAFT_SAVE_DELAY_MS);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [value, draftReady]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-color-mode", theme);
@@ -287,7 +339,7 @@ export default function MarkdownEditor({ user }) {
       let mounted = true;
       const render = async () => {
         try {
-          mermaid.initialize({ startOnLoad: false, securityLevel: "loose" });
+          mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
           const { svg: rendered } = await mermaid.render(`mermaid-${id}`, code);
           if (mounted) {
             setSvg(rendered);

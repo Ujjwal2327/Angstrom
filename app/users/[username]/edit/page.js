@@ -4,7 +4,7 @@ import { getUserByEmail } from "@/action/user";
 import { auth } from "@/auth";
 import ProfileForm from "@/components/forms/ProfileForm/ProfileForm";
 import Link from "next/link";
-import { permanentRedirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export async function generateMetadata({ params }) {
   const { username } = await params;
@@ -22,7 +22,12 @@ export default async function UserEditPage({ params }) {
   const session = await auth();
   const user = await getUserByEmail(session?.user?.email);
 
-  if (username !== user?.username) permanentRedirect(`/users/${username}`);
+  // BUGFIX: this was permanentRedirect (HTTP 308). Browsers cache a 308 for
+  // this URL, so someone who opened this edit page while signed out, or on
+  // another person's profile, could keep being sent to the public page even
+  // after signing in as the right user. redirect() sends a temporary
+  // redirect that is never cached.
+  if (username !== user?.username) redirect(`/users/${rawUsername}`);
 
   return (
     // BUGFIX: this was `-m-10`, which cancels the parent layout's `p-10` on

@@ -10,6 +10,7 @@ import {
   Braces,
   FileText,
   ArrowRight,
+  UserCircle,
 } from "lucide-react";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -59,6 +60,9 @@ const tools = [
 ];
 
 export default function Hero() {
+  // Profile the "See an example" link opens. Hidden when the variable is unset.
+  const exampleUsername = process.env.MY_USERNAME;
+
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center bg-background overflow-hidden">
       {/* Background grid */}
@@ -152,6 +156,41 @@ export default function Hero() {
               </Link>
             );
           })}
+
+          {/* The tools above are the hook; this is the product. Full width.
+              Not a link itself (it holds one), so the sign-in / "Your
+              Portfolio" button above stays the main call to action. */}
+          <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 border border-primary/30 bg-primary/5 backdrop-blur-sm rounded-xl text-left">
+            <div className="flex items-start gap-4 min-w-0">
+              <UserCircle
+                size={22}
+                strokeWidth={1.5}
+                className="flex-shrink-0 mt-0.5 text-primary"
+              />
+              <div className="min-w-0">
+                <span className="font-semibold text-sm text-foreground">
+                  Portfolio Builder
+                </span>
+                <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+                  A public page for your work. Put your sections in any order,
+                  show projects with live previews, and let an AI help fill it
+                  in from your links.
+                </p>
+              </div>
+            </div>
+            {exampleUsername && (
+              <Link
+                href={`/users/${exampleUsername}`}
+                className="group inline-flex items-center gap-2 flex-shrink-0 font-mono text-xs text-primary hover:underline underline-offset-4"
+              >
+                See an example
+                <ArrowRight
+                  size={12}
+                  className="transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            )}
+          </div>
         </div>
 
         {/* Footer hint */}

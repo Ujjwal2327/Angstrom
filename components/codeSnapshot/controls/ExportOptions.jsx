@@ -12,6 +12,7 @@ import { toBlob, toPng, toSvg } from "html-to-image";
 import { toast } from "sonner";
 import useStore from "../store";
 import { useHotkeys } from "react-hotkeys-hook";
+import { toBase64 } from "@/utils";
 
 export default function ExportOptions({ targetRef }) {
   const { getEffectiveSettings } = useStore();
@@ -55,14 +56,13 @@ export default function ExportOptions({ targetRef }) {
 
       const queryParams = new URLSearchParams({
         ...shareableState,
-        code: btoa(code),
+        code: toBase64(code),
       }).toString();
       navigator.clipboard?.writeText(`${baseurl}/code-snapshot?${queryParams}`);
 
       toast.success("Link copied to clipboard!");
     } catch (error) {
-      if (error.code === 5) toast.error("Emojis are not allowed!");
-      else toast.error(error.message || "Something went wrong!");
+      toast.error(error.message || "Something went wrong!");
     }
   };
 

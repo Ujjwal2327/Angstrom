@@ -89,11 +89,36 @@ const initialInputJson = {
   },
 };
 
+// Whole-segment match, so selecting "user.id" does not also pull in
+// "user.identity".
+const isSameOrDescendant = (p, path) =>
+  p === path || p.startsWith(`${path}.`) || p.startsWith(`${path}[`);
+
+// Browsers word JSON.parse errors differently. Chrome and Node usually say
+// "... at position 12", Firefox says "... at line 3 column 5 ...", Safari
+// gives no location at all. Whatever the engine gave, this returns a message
+// that includes a line and column when they can be worked out.
+function describeJsonError(text, error) {
+  const message = error?.message || "Invalid JSON";
+  if (/line \d+ column \d+/i.test(message)) return message;
+
+  const match = message.match(/position (\d+)/i);
+  if (!match || typeof text !== "string") return message;
+
+  const position = Number(match[1]);
+  const before = text.slice(0, position);
+  const line = before.split("\n").length;
+  const column = position - before.lastIndexOf("\n");
+  return `${message} (line ${line}, column ${column})`;
+}
+
 export default function JsonSlicer() {
   // State for storing the input JSON (either as string or object)
   const [inputJson, setInputJson] = useState(initialInputJson);
   // State for storing the normalized parsed JSON object
   const [parsedJson, setParsedJson] = useState({});
+  // Message shown under the input when the last parse failed (null = fine)
+  const [jsonError, setJsonError] = useState(null);
   // Tracks which fields are selected in the JSON tree (path -> boolean)
   const [selectedFields, setSelectedFields] = useState({});
   // Tracks which nodes are expanded in the tree view (path -> boolean)
@@ -105,20 +130,48 @@ export default function JsonSlicer() {
   // Tracks if the root JSON is an array (affects path handling)
   const [isTopLevelArray, setIsTopLevelArray] = useState(false);
 
-  // Parses the input JSON and resets selection state
+  // Parses the input JSON and resets selection state.
+  //
+  // Strict JSON.parse comes first. If it fails, the lenient normalizer
+  // (unquoted keys, single quotes, trailing commas) gets one chance; if that
+  // does not produce an object or array either, the input is reported as
+  // invalid and the panels keep showing the last good parse.
   const handleJsonInput = useCallback(() => {
-    try {
-      // Normalize the input (handles both string and object inputs)
-      const parsed = normalizeJsonValue(inputJson);
-      setParsedJson(parsed);
-      // Reset selections and expansions when JSON changes
-      setSelectedFields({});
-      setExpandedNodes({});
-      // Special handling needed for top-level arrays
-      setIsTopLevelArray(Array.isArray(parsed));
-    } catch (error) {
-      console.error("Invalid JSON");
+    let parsed;
+    let strictError = null;
+
+    if (typeof inputJson === "string") {
+      try {
+        parsed = JSON.parse(inputJson);
+      } catch (error) {
+        strictError = error;
+      }
+    } else {
+      parsed = inputJson; // the sample object on first load
     }
+
+    if (strictError) {
+      const lenient = normalizeJsonValue(inputJson);
+      if (lenient !== null && typeof lenient === "object") {
+        parsed = lenient;
+      } else {
+        setJsonError(describeJsonError(inputJson, strictError));
+        return;
+      }
+    }
+
+    if (parsed === null || typeof parsed !== "object") {
+      setJsonError("The top level must be an object or an array.");
+      return;
+    }
+
+    setJsonError(null);
+    setParsedJson(parsed);
+    // Reset selections and expansions when JSON changes
+    setSelectedFields({});
+    setExpandedNodes({});
+    // Special handling needed for top-level arrays
+    setIsTopLevelArray(Array.isArray(parsed));
   }, [inputJson]);
 
   // Parse the JSON on initial load
@@ -421,7 +474,7 @@ export default function JsonSlicer() {
             const newPath = `${path}[${index}]`;
             // Check if this item or any of its children are selected
             const childExists = Object.keys(selectedFields).some((p) =>
-              p.startsWith(newPath),
+              isSameOrDescendant(p, newPath),
             );
 
             if (selectedFields[newPath] || childExists) {
@@ -441,7 +494,7 @@ export default function JsonSlicer() {
         const newPath = path ? `${path}.${key}` : key;
         // Check if this property or any of its children are selected
         const childExists = Object.keys(selectedFields).some((p) =>
-          p.startsWith(newPath),
+          isSameOrDescendant(p, newPath),
         );
 
         if (selectedFields[newPath] || childExists) {
@@ -636,9 +689,27 @@ export default function JsonSlicer() {
           <Textarea
             value={inputJsonString}
             onChange={(e) => setInputJson(e.target.value)}
-            className="w-full h-[calc(100vh-190px)] resize-none"
+            aria-invalid={jsonError ? "true" : undefined}
+            aria-describedby={jsonError ? "json-input-error" : undefined}
+            className={`w-full h-[calc(100vh-190px)] resize-none ${
+              jsonError
+                ? "border-destructive focus-visible:ring-destructive"
+                : ""
+            }`}
           />
           <Button onClick={handleJsonInput}>Parse JSON</Button>
+          {jsonError && (
+            <p
+              id="json-input-error"
+              role="alert"
+              className="text-sm text-destructive font-mono break-words -mt-2"
+            >
+              {jsonError}
+              <span className="block text-muted-foreground mt-1">
+                The other panels still show the last valid JSON.
+              </span>
+            </p>
+          )}
         </div>
         {/* Arrows for visual flow */}
         <ArrowBigRight className="size-10 self-center hidden sm:block" />

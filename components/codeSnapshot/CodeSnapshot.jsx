@@ -15,6 +15,7 @@ import WidthMeasurement from "./WidthMeasurement.jsx";
 import CodeSnapshotEditor from "./CodeSnapshotEditor";
 import { RotateCcw } from "lucide-react";
 import PaddingSelect from "./controls/PaddingSelect.jsx";
+import { fromBase64 } from "@/utils";
 
 export default function CodeSnapshot() {
   const [width, setWidth] = useState("auto");
@@ -52,7 +53,7 @@ export default function CodeSnapshot() {
     const getDecodedCode = () => {
       const codeParam = query.get("code") || "";
       try {
-        return atob(codeParam);
+        return fromBase64(codeParam);
       } catch (e) {
         console.error("Error decoding base64 code:", e);
         return ""; // Default to an empty string if decoding fails
@@ -194,7 +195,7 @@ export default function CodeSnapshot() {
                 showBackground
                   ? themes[theme]?.background
                   : "ring ring-neutral-900",
-                padding === 0 && "rounded-xl"
+                padding === 0 && "rounded-xl",
               )}
               style={{ padding }}
               ref={editorRef}
@@ -210,7 +211,7 @@ export default function CodeSnapshot() {
             variant="ghost"
             className={cn(
               "flex gap-x-2 transition-opacity w-fit mx-auto text-xs text-muted-foreground",
-              (showWidth || width === "auto") && "hidden"
+              (showWidth || width === "auto") && "hidden",
             )}
           >
             <RotateCcw size={15} />

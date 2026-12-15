@@ -173,3 +173,23 @@ export function normalizeJsonValue(value) {
     return value;
   }
 }
+
+// btoa/atob only handle Latin-1, so emoji and other Unicode go through UTF-8
+// bytes first.
+export function toBase64(text) {
+  let binary = "";
+  for (const byte of new TextEncoder().encode(text)) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
+export function fromBase64(base64) {
+  const binary = atob(base64);
+  try {
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return binary; // links made before this fix used plain btoa (Latin-1)
+  }
+}
