@@ -95,7 +95,7 @@ export default function Hero() {
 
         {/* Heading */}
         <div className="animate-fade-up" style={{ animationDelay: "80ms" }}>
-          <h1 className="text-[clamp(3.5rem,12vw,8rem)] font-black tracking-tighter leading-none gradient-text">
+          <h1 className="text-[clamp(3.5rem,12vw,8rem)] font-black tracking-tighter leading-[1.1] pb-[0.12em] gradient-text">
             Angstrom
           </h1>
           <p className="mt-4 text-lg sm:text-xl text-muted-foreground max-w-xl mx-auto text-wrap-balance leading-relaxed">

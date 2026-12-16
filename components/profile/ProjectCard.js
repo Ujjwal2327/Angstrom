@@ -1,7 +1,7 @@
 // components/profile/ProjectCard.js
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Github, ArrowUpRight, Eye } from "lucide-react";
 import { getProjectPreview } from "@/lib/projectPreview";
@@ -17,6 +17,18 @@ const SPAN_PATTERN = [
 export default function ProjectCard({ project, index }) {
   const { previewUrl, isLive } = getProjectPreview(project);
   const [imgState, setImgState] = useState("loading"); // "loading" | "loaded" | "failed"
+  const imgRef = useRef(null);
+
+  // BUGFIX: this card is server-rendered, so the browser starts fetching the
+  // <img> from the raw HTML before React hydrates. If the image finishes (or
+  // fails) before hydration, React never sees the load/error event, and the
+  // card stays on "loading" forever: skeleton visible, image at opacity-0.
+  // Reading img.complete once after mount catches that case.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) setImgState(img.naturalWidth > 0 ? "loaded" : "failed");
+  }, [previewUrl]);
+
   const hasLiveUrl = project.live_url && project.live_url !== project.code_url;
   const primaryHref = hasLiveUrl ? project.live_url : project.code_url;
 
@@ -52,6 +64,7 @@ export default function ProjectCard({ project, index }) {
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              ref={imgRef}
               src={previewUrl}
               alt={`${project.name} preview`}
               loading="lazy"

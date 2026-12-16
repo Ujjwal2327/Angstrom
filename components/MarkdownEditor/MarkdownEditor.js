@@ -140,7 +140,6 @@ function generateGitHubReadme(user) {
     `![Intro](https://readme-typing-svg.herokuapp.com/?font=Righteous&size=35&center=true&vCenter=true&duration=4000&lines=Hi+There!+👋;+I'm+${fullname.replace(/ /g, "+")}!)\n\n`,
     about ? `### ${about}\n\n` : "",
     `### [🔗 Portfolio](https://angstrom.vercel.app/users/${username}) | [📧 Email](mailto:${email})\n\n`,
-    `![${fullname}'s Github Stats Graph](https://github-readme-activity-graph-mnex.vercel.app/graph?username=${githubUsername}&bg_color=transparent&color=00b8b5&line=eb008b&point=FFFFFF&area=true&hide_border=true&hide_title=true)\n\n`,
     `</div>\n\n\n---  \n\n\n`,
   ];
   readme += introSections.join("");
