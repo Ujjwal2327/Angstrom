@@ -4,7 +4,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Github, ArrowUpRight, Eye } from "lucide-react";
-import { getProjectPreview } from "@/lib/projectPreview";
 
 // Asymmetric 12-col span cycling every 4 cards
 const SPAN_PATTERN = [
@@ -15,9 +14,30 @@ const SPAN_PATTERN = [
 ];
 
 export default function ProjectCard({ project, index }) {
-  const { previewUrl, isLive } = getProjectPreview(project);
+  // Resolved on the server by lib/projectPreview.js. `urls` is a list of
+  // images to try in order (the live site's own preview image or a
+  // screenshot first, then GitHub's repo card).
+  const urls = project.preview?.urls ?? [];
+  const isLive = Boolean(project.preview?.isLive);
+
+  const [attempt, setAttempt] = useState(0);
   const [imgState, setImgState] = useState("loading"); // "loading" | "loaded" | "failed"
   const imgRef = useRef(null);
+  const src = urls[attempt] ?? null;
+
+  const hasLiveUrl = project.live_url && project.live_url !== project.code_url;
+  const primaryHref = hasLiveUrl ? project.live_url : project.code_url;
+
+  // Move on to the next image in the list, or give up and show the
+  // placeholder once every image has failed.
+  const handleError = () => {
+    if (attempt < urls.length - 1) {
+      setAttempt(attempt + 1);
+      setImgState("loading");
+    } else {
+      setImgState("failed");
+    }
+  };
 
   // BUGFIX: this card is server-rendered, so the browser starts fetching the
   // <img> from the raw HTML before React hydrates. If the image finishes (or
@@ -26,11 +46,12 @@ export default function ProjectCard({ project, index }) {
   // Reading img.complete once after mount catches that case.
   useEffect(() => {
     const img = imgRef.current;
-    if (img?.complete) setImgState(img.naturalWidth > 0 ? "loaded" : "failed");
-  }, [previewUrl]);
-
-  const hasLiveUrl = project.live_url && project.live_url !== project.code_url;
-  const primaryHref = hasLiveUrl ? project.live_url : project.code_url;
+    if (!img?.complete) return;
+    if (img.naturalWidth > 0) setImgState("loaded");
+    else handleError();
+    // handleError only reads `attempt` and `urls`, which change with `src`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
 
   return (
     <article
@@ -45,7 +66,7 @@ export default function ProjectCard({ project, index }) {
         className="relative block w-full aspect-video bg-muted overflow-hidden border-b border-border"
       >
         {/* Skeleton shimmer while image loads */}
-        {imgState === "loading" && previewUrl && (
+        {imgState === "loading" && src && (
           <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-muted via-muted/60 to-muted bg-[length:200%_100%]" />
         )}
 
@@ -60,16 +81,19 @@ export default function ProjectCard({ project, index }) {
           </span>
         )}
 
-        {previewUrl && imgState !== "failed" ? (
+        {src && imgState !== "failed" ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              // New key per image so a retry starts from a clean element
+              key={src}
               ref={imgRef}
-              src={previewUrl}
+              src={src}
               alt={`${project.name} preview`}
               loading="lazy"
+              referrerPolicy="no-referrer"
               onLoad={() => setImgState("loaded")}
-              onError={() => setImgState("failed")}
+              onError={handleError}
               className={`w-full h-full object-cover object-top saturate-90 transition-all duration-500 group-hover:scale-[1.03] ${
                 imgState === "loaded" ? "opacity-100" : "opacity-0"
               }`}

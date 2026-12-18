@@ -50,7 +50,17 @@ const nextConfig = {
   },
 
   // ── Server externals ──────────────────────────────────────────────────────
-  serverExternalPackages: ["@prisma/client", "prisma"],
+  serverExternalPackages: [
+    "@prisma/client",
+    "prisma",
+    "@sparticuz/chromium",
+    "puppeteer-core",
+  ],
+
+  outputFileTracingIncludes: {
+    "/api/project-preview": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/project-preview/route": ["./node_modules/@sparticuz/chromium/bin/**"],
+  },
 
   // NOTE: staleTimes was removed — it is not a valid key in Next.js 16.2.x
   // and was causing an "Unrecognized key(s)" warning on every startup.
