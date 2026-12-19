@@ -59,7 +59,26 @@ model Project {
   userId   Int
   user     User     @relation(fields: [userId], references: [id])
 
+  // The latest screenshot of live_url (see ProjectScreenshot below). Not loaded
+  // with the project unless asked for, so it never ends up in the cached user.
+  screenshot ProjectScreenshot?
+
   @@unique([userId, name])
+}
+
+// A screenshot of a project's live site, taken when the owner saves the profile
+// and served by /api/project-preview. Kept in Postgres so each site is captured
+// once and every visitor, in every region, reads the same image.
+//   sourceUrl  the live_url that was captured; if the owner changes the URL the
+//              image is stale and gets replaced
+//   onDelete   removing a project (including renaming one, which the save logic
+//              treats as delete + create) removes its screenshot with it
+model ProjectScreenshot {
+  projectId Int      @id
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceUrl String
+  image     Bytes
+  createdAt DateTime @default(now())
 }
 
 model Education {

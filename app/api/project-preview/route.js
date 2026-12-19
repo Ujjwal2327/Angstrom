@@ -6,24 +6,30 @@
 // project card falls back to when a site has no og:image, so every project
 // gets a real preview whoever added it.
 //
-// The first request for a project takes a few seconds while Chromium opens the
-// site. The response is then cached by Vercel's CDN for 30 days (and by the
-// visitor's browser for a day), so everyone after that gets the image
-// instantly and no browser has to run again.
+// Where the image comes from:
+//   1. The stored screenshot (ProjectScreenshot table), normally taken when the
+//      owner saved the profile (see lib/projectScreenshots.js). This is a plain
+//      database read: no browser runs, and it is the same image in every region.
+//   2. Only if there is none yet (a profile saved before this existed, or a
+//      project the save had no time for): the first visitor's request takes the
+//      screenshot, stores it, and everyone after that gets path 1.
+//
+// The response is also cached by Vercel's CDN for a day, so even the database
+// read happens rarely.
 //
 // Safe to leave public because:
 //   - It never takes a URL from the request. It looks up the project's own
 //     live_url in the database, and `v` must match that URL's fingerprint.
 //   - Any other query parameter is refused, so nobody can add junk parameters
 //     to dodge the CDN cache and force new captures.
-//   - Failed captures per visitor are rate limited, and the capture itself
-//     only ever opens public http(s) addresses (see lib/safeUrl.js).
+//   - Capturing is rate limited per visitor, and only ever opens public http(s)
+//     addresses (see lib/safeUrl.js).
 import prisma from "@/lib/db";
 import { rateLimit } from "@/lib/rateLimit";
-import { captureScreenshot } from "@/lib/captureScreenshot";
+import { captureAndStore, getStoredScreenshot } from "@/lib/projectScreenshots";
 import { previewVersion } from "@/lib/projectPreview";
 
-// Opening a site can take a while, especially on a cold start.
+// Only the fallback path opens a site, which can take a while on a cold start.
 export const maxDuration = 60;
 
 const ALLOWED_PARAMS = new Set(["id", "v"]);
@@ -56,15 +62,6 @@ export async function GET(request) {
       return fail(400, "Bad request.", "no-store");
     }
 
-    // Reaching this code means the CDN did not have the image, so this is the
-    // expensive path: keep each visitor's rate of attempts low.
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-    const { ok } = await rateLimit(`project-preview:${ip}`, 30, 60);
-    if (!ok) {
-      return fail(429, "Too many requests.", "no-store");
-    }
-
     const project = await prisma.project.findUnique({
       where: { id },
       select: { live_url: true, code_url: true },
@@ -82,7 +79,20 @@ export async function GET(request) {
 
     let image;
     try {
-      image = await captureScreenshot(liveUrl);
+      const stored = await getStoredScreenshot(id, liveUrl);
+      if (stored) {
+        image = stored.image;
+      } else {
+        // Nothing stored yet, so this request has to open the site. That is the
+        // expensive path, so keep each visitor's rate of attempts low.
+        const ip =
+          request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+          "unknown";
+        const { ok } = await rateLimit(`project-preview:${ip}`, 30, 60);
+        if (!ok) return fail(429, "Too many requests.", "no-store");
+
+        image = await captureAndStore({ id, live_url: liveUrl });
+      }
     } catch (error) {
       console.warn(`[project-preview] ${id} (${liveUrl}): ${error.message}`);
       // Busy is temporary. Anything else (site down, blocks bots, renders blank)
@@ -106,11 +116,12 @@ export async function GET(request) {
       200,
       {
         "Content-Type": "image/webp",
-        "Content-Length": String(image.length),
-        // Browser: 1 day. CDN: 30 days, and it may serve a stale copy for a
-        // further week while it fetches a fresh one.
+        "Content-Length": String(image.byteLength),
+        // Browser: 1 day. CDN: 1 day, and it may serve a stale copy for a
+        // further week while it fetches a fresh one. Short on purpose now that
+        // the image is cheap to read: a re-taken screenshot shows up within a day.
         "Cache-Control":
-          "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800",
+          "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
       },
       image,
     );

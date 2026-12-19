@@ -5,7 +5,8 @@ import { auth } from "@/auth";
 import { formSchema } from "@/components/forms/ProfileForm/schemas/formSchema";
 import { rateLimit } from "@/lib/rateLimit";
 import { ActionError } from "@/utils";
-import { NextResponse } from "next/server";
+import { warmProjectScreenshots } from "@/lib/projectScreenshots";
+import { NextResponse, after } from "next/server";
 
 // Saving can need more than 10s on a cold start.
 export const maxDuration = 60;
@@ -145,6 +146,12 @@ export async function PUT(request) {
     if (!parsed.success) return invalid(parsed.error);
 
     const user = await updateUser(parsed.data, true);
+
+    // Take screenshots of any new or changed live sites now, after the response
+    // has gone out, so no visitor ever waits for one (lib/projectScreenshots.js).
+    // It never throws and only starts new captures in the first ~25 seconds.
+    after(() => warmProjectScreenshots(user.projects));
+
     return reply({ user });
   } catch (error) {
     return failed(error);
