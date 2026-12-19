@@ -147,10 +147,12 @@ export async function PUT(request) {
 
     const user = await updateUser(parsed.data, true);
 
-    // Take screenshots of any new or changed live sites now, after the response
-    // has gone out, so no visitor ever waits for one (lib/projectScreenshots.js).
-    // It never throws and only starts new captures in the first ~25 seconds.
-    after(() => warmProjectScreenshots(user.projects));
+    // Ask for screenshots of any new or changed live sites now, after the
+    // response has gone out, so no visitor ever waits for one. Each one is taken
+    // by /api/project-preview in its own function run, in parallel; this route
+    // itself never opens a browser (see lib/projectScreenshots.js).
+    const origin = new URL(request.url).origin;
+    after(() => warmProjectScreenshots(user.projects, { origin }));
 
     return reply({ user });
   } catch (error) {

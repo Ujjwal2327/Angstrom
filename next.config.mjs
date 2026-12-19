@@ -60,6 +60,8 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/api/project-preview": ["./node_modules/@sparticuz/chromium/bin/**"],
     "/api/project-preview/route": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/user/previews": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/user/previews/route": ["./node_modules/@sparticuz/chromium/bin/**"],
   },
 
   // NOTE: staleTimes was removed — it is not a valid key in Next.js 16.2.x

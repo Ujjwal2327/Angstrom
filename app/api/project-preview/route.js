@@ -15,7 +15,9 @@
 //      screenshot, stores it, and everyone after that gets path 1.
 //
 // The response is also cached by Vercel's CDN for a day, so even the database
-// read happens rarely.
+// read happens rarely. Failures are NOT cached by the CDN: they are remembered
+// on the server instead (see lib/projectScreenshots.js), where the owner can read
+// the reason and saving the profile can clear them.
 //
 // Safe to leave public because:
 //   - It never takes a URL from the request. It looks up the project's own
@@ -26,7 +28,11 @@
 //     addresses (see lib/safeUrl.js).
 import prisma from "@/lib/db";
 import { rateLimit } from "@/lib/rateLimit";
-import { captureAndStore, getStoredScreenshot } from "@/lib/projectScreenshots";
+import {
+  captureAndStore,
+  getRecentFailure,
+  getStoredScreenshot,
+} from "@/lib/projectScreenshots";
 import { previewVersion } from "@/lib/projectPreview";
 
 // Only the fallback path opens a site, which can take a while on a cold start.
@@ -84,7 +90,16 @@ export async function GET(request) {
         image = stored.image;
       } else {
         // Nothing stored yet, so this request has to open the site. That is the
-        // expensive path, so keep each visitor's rate of attempts low.
+        // expensive path. A project that failed within the last hour is not
+        // tried again (and costs no browser run): the card shows GitHub's image.
+        if (await getRecentFailure({ id, live_url: liveUrl })) {
+          return fail(
+            502,
+            "Could not capture a screenshot.",
+            "private, max-age=300",
+          );
+        }
+        // Keep each visitor's rate of real attempts low.
         const ip =
           request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
           "unknown";
@@ -95,21 +110,13 @@ export async function GET(request) {
       }
     } catch (error) {
       console.warn(`[project-preview] ${id} (${liveUrl}): ${error.message}`);
-      // Busy is temporary. Anything else (site down, blocks bots, renders blank)
-      // is remembered for 6 hours, because every attempt runs a whole browser
-      // and a site that always fails should not be retried all day. The card
-      // shows the GitHub image meanwhile.
+      // Nothing here is cached by the CDN: a busy server is temporary, and the
+      // real failures are already remembered for an hour by captureAndStore().
+      // The browser may keep a failure for 5 minutes so one visitor's page does
+      // not ask again on every reload. The card shows GitHub's image meanwhile.
       return error.code === "BUSY"
-        ? fail(
-            503,
-            "Busy, try again shortly.",
-            "public, max-age=10, s-maxage=30",
-          )
-        : fail(
-            502,
-            "Could not capture a screenshot.",
-            "public, max-age=300, s-maxage=21600",
-          );
+        ? fail(503, "Busy, try again shortly.", "no-store")
+        : fail(502, "Could not capture a screenshot.", "private, max-age=300");
     }
 
     return send(

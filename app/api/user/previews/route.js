@@ -5,11 +5,17 @@
 //   GET /api/user/previews            what is cached for each live project
 //   GET /api/user/previews?refresh=1  clear the cache, look each one up again
 //                                     now, and show every step and its result
-//   GET /api/user/previews?capture=1  also take a screenshot of each live site
-//                                     right now and store it (one at a time,
-//                                     stops after ~35 s; run again for the rest)
+//   GET /api/user/previews?capture=1  take a screenshot right now of every live
+//                                     project that has none for its current URL
+//                                     (one at a time, stops after ~35 s; run it
+//                                     again for the rest)
+//   GET /api/user/previews?capture=all  the same for every live project, even
+//                                     those that already have one. An existing
+//                                     screenshot is only replaced by a new one
+//                                     that succeeds.
 //
-// Every live project also shows what screenshot is stored for it.
+// Every live project also shows what screenshot is stored for it and, if the
+// last capture failed, why.
 //
 // Needs a signed-in session and only ever shows that person's own projects.
 import { NextResponse } from "next/server";
@@ -59,7 +65,10 @@ export async function GET(request) {
 
     const params = new URL(request.url).searchParams;
     const refresh = params.get("refresh") === "1";
-    const capture = params.get("capture") === "1";
+    // "1" = only what is missing, "all" = every live project, otherwise off.
+    const capture = ["1", "all"].includes(params.get("capture"))
+      ? params.get("capture")
+      : null;
     const projects = user.projects ?? [];
     const report = await inspectProjectPreviews(projects, { refresh });
 
@@ -70,11 +79,19 @@ export async function GET(request) {
       if (!project || !hasLiveSite(project)) continue;
 
       if (capture) {
-        if (Date.now() - started > 35000) {
+        const before = await describeStoredScreenshot(project);
+        const alreadyHave = before.stored && before.forCurrentUrl;
+        if (alreadyHave && capture !== "all") {
+          entry.capturedNow =
+            "skipped: already stored (use ?capture=all to retake it)";
+        } else if (Date.now() - started > 35000) {
           entry.capturedNow = "skipped: out of time, run it again for the rest";
         } else {
           try {
-            const image = await captureAndStore(project);
+            // ignoreFailure: the whole point here is to try again right now.
+            const image = await captureAndStore(project, {
+              ignoreFailure: true,
+            });
             entry.capturedNow = `stored, ${Math.round(image.length / 1024)} KB`;
           } catch (error) {
             entry.capturedNow = `failed: ${error.message}`;
