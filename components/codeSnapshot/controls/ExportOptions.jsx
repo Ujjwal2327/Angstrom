@@ -111,7 +111,7 @@ export default function ExportOptions({ targetRef }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button>
+        <Button className="h-10">
           <Share className="mr-2" />
           Export
         </Button>

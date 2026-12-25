@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 import { default_user_pic } from "@/constants";
-import Link from "next/link";
+import ImageUpload from "../shared/ImageUpload";
 import { RotateCcw } from "lucide-react";
 import { resolveUrl } from "@/utils";
 import {
@@ -53,7 +53,7 @@ export default function BasicInfoSection({ user, control }) {
                 <FormControl>
                   <Input {...field} className={`${fieldInputClass} mt-1.5`} />
                 </FormControl>
-                <p className="text-xs text-muted-foreground/60">
+                <p className="text-xs text-muted-foreground">
                   Letters, numbers, - and _ only. 2 to 15 characters.
                 </p>
                 <FormMessage />
@@ -81,12 +81,12 @@ export default function BasicInfoSection({ user, control }) {
             control={control}
             name="showEmail"
             render={({ field }) => (
-              <FormItem className="flex items-start justify-between gap-4 border border-border/70 p-3.5">
+              <FormItem className="flex items-start justify-between gap-4 border-y border-border py-5">
                 <div className="space-y-1.5 min-w-0">
                   <FormLabel className={fieldLabelClass}>
                     show my email on my profile
                   </FormLabel>
-                  <p className="text-xs text-muted-foreground/70 leading-relaxed max-w-md">
+                  <p className="text-xs text-muted-foreground leading-relaxed max-w-md">
                     Off by default. When on, visitors get a “say hello” link,
                     your address in the footer, and it is included in the page’s
                     structured data. When off, visitors reach you through your
@@ -112,35 +112,24 @@ export default function BasicInfoSection({ user, control }) {
           render={({ field }) => (
             <FormItem className="flex-shrink-0">
               <div
-                className="w-32 h-32 sm:w-36 sm:h-36 mx-auto sm:mx-0 overflow-hidden opacity-95"
-                style={{
-                  clipPath: "polygon(0 0, 100% 0, 100% 78%, 78% 100%, 0 100%)",
-                }}
+                className="w-32 h-32 sm:w-36 sm:h-36 mx-auto sm:mx-0 overflow-hidden rounded-lg"
               >
                 <Image
                   src={resolveUrl(field.value, default_user_pic)}
                   alt="Profile Picture"
+                  unoptimized
                   width={144}
                   height={144}
                   className="w-full h-full object-cover"
                   loading="lazy"
                 />
               </div>
-              <FormLabel
-                className={`${fieldLabelClass} mt-3 block text-center sm:text-left`}
-              >
-                profile pic{" "}
-                <Link
-                  href="https://postimages.org/"
-                  target="_blank"
-                  className="text-accent-link normal-case tracking-normal"
-                >
-                  (upload &amp; use direct link)
-                </Link>
-              </FormLabel>
+              <div className="mt-3 text-center">
+                <ImageUpload maxWidth={512} onUpload={field.onChange}>Upload photo</ImageUpload>
+              </div>
               <FormControl>
-                <div className="flex gap-x-2 items-center mt-1.5">
-                  <Input {...field} className={fieldInputClass} />
+                <div className="mt-2 flex items-center justify-center gap-x-2">
+                  <span className="text-sm text-muted-foreground">Reset</span>
                   <button
                     type="button"
                     onClick={() =>

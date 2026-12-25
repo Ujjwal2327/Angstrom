@@ -10,7 +10,9 @@ import {
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Settings } from "lucide-react";
+import { useTheme } from "next-themes";
 import { DiffEditor } from "@monaco-editor/react";
+import { defineAngstromTheme } from "@/lib/monacoTheme";
 import {
   themes,
   tabSizes,
@@ -21,7 +23,7 @@ import {
 
 export default function CodeDiffer({
   language = "javascript",
-  theme = "vs-dark",
+  theme = "angstrom",
   fontSize = 14,
   fontFamily = "Source Code Pro, monospace",
   isWrappable = true,
@@ -41,7 +43,7 @@ export default function CodeDiffer({
   });
 
   useEffect(() => {
-    const storedSettings = JSON.parse(localStorage.getItem("differSettings"));
+    const storedSettings = JSON.parse(localStorage.getItem("differSettings:v2"));
     if (storedSettings) {
       setDifferSettings((prev) => ({
         ...prev,
@@ -51,7 +53,7 @@ export default function CodeDiffer({
     function updateEditorHeight() {
       setDifferSettings((prev) => ({
         ...prev,
-        editorHeight: `calc(${window.innerHeight}px - 7.5rem)`,
+        editorHeight: `calc(${window.innerHeight}px - 16rem)`,
       }));
     }
     updateEditorHeight();
@@ -60,26 +62,60 @@ export default function CodeDiffer({
     return () => window.removeEventListener("resize", updateEditorHeight);
   }, []);
 
+  const { resolvedTheme } = useTheme();
+
+  // Phones have no room for two panes, and Monaco's one-column view cannot
+  // edit the original. So they get a tab each for the two texts and the diff.
+  const [narrow, setNarrow] = useState(false);
+  const [view, setView] = useState("original");
+  const [text, setText] = useState("");
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  // Monaco's wordWrap option only reaches the right side, so set the left one here.
+  const [editor, setEditor] = useState(null);
+  useEffect(() => {
+    if (!editor) return;
+    const left = editor.getOriginalEditor();
+    // In the one-column view the left side is hidden and tiny. Forcing wrap there
+    // breaks it one letter per line and fills the diff with blank blocks.
+    const mode = differSettings.isWrappable && !narrow ? "on" : "off";
+    // The diff view can leave the left side forced "off", so override that too.
+    const apply = () => left.updateOptions({ wordWrapOverride1: mode, wordWrapOverride2: mode });
+    apply();
+    const onResize = left.onDidLayoutChange(apply);
+    return () => onResize.dispose();
+  }, [editor, differSettings, narrow]);
+
+  const typing = narrow && view !== "diff";
+  useEffect(() => {
+    if (editor && typing) setText(editor.getModel()[view].getValue());
+  }, [editor, typing, view]);
+
   const handleChange = (key, value) => {
     setDifferSettings((prev) => {
       const updatedSettings = {
         ...prev,
         [key]: value,
       };
-      localStorage.setItem("differSettings", JSON.stringify(updatedSettings));
+      localStorage.setItem("differSettings:v2", JSON.stringify(updatedSettings));
       return updatedSettings;
     });
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex h-full min-h-[20rem] flex-col gap-2">
       <div className="flex items-center justify-between flex-wrap">
         <div className="flex items-center gap-x-5">
           <Select
             value={differSettings.language}
             onValueChange={(value) => handleChange("language", value)}
           >
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[180px]" aria-label="Language">
               <SelectValue placeholder="Language" />
             </SelectTrigger>
             <SelectContent>
@@ -93,7 +129,9 @@ export default function CodeDiffer({
 
           <Dialog>
             <DialogTrigger asChild>
-              <Settings size={20} className="cursor-pointer" />
+              <button type="button" aria-label="Editor settings" className="cursor-pointer">
+                <Settings size={20} />
+              </button>
             </DialogTrigger>
             <DialogContent>
               <h3 className="font-bold">Editor Settings</h3>
@@ -194,21 +232,66 @@ export default function CodeDiffer({
         </div>
       </div>
 
-      <div className="-mb-2 flex gap-x-5">
+      {narrow && (
+        <div role="group" aria-label="View" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1">
+          {[["original", "Original"], ["modified", "Changed"], ["diff", "Compare"]].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setView(key)}
+              aria-pressed={view === key}
+              className={`cursor-pointer rounded-md py-1.5 text-sm ${view === key ? "bg-sand" : "text-muted-foreground"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card py-2">
+        {typing && (
+          <textarea
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              editor.getModel()[view].setValue(e.target.value);
+            }}
+            disabled={!editor}
+            aria-label={view === "original" ? "Original text" : "Changed text"}
+            placeholder={view === "original" ? "Paste the original here" : "Paste the changed version here"}
+            wrap={differSettings.isWrappable ? "soft" : "off"}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            style={{ fontFamily: differSettings.fontFamily, tabSize: differSettings.tabSize }}
+            className="absolute inset-0 z-10 resize-none bg-card p-3 text-base focus:outline-none"
+          />
+        )}
         {/* <MonacoEditor */}
         <DiffEditor
-          theme={differSettings.theme}
+          beforeMount={defineAngstromTheme}
+          theme={differSettings.theme === "angstrom" && resolvedTheme === "dark" ? "angstrom-dark" : differSettings.theme}
           language={differSettings.language}
           options={{
             fontSize: differSettings.fontSize,
             wordWrap: differSettings.isWrappable ? "on" : "off",
+            diffWordWrap: differSettings.isWrappable ? "on" : "off",
+            renderValidationDecorations: "off",
+            automaticLayout: true,
             tabSize: differSettings.tabSize,
             scrollBeyondLastLine: false,
             originalEditable: true,
+            renderSideBySide: !narrow,
+            useInlineViewWhenSpaceIsLimited: true,
+            renderMarginRevertIcon: !narrow,
+            renderGutterMenu: !narrow,
+            renderOverviewRuler: !narrow,
+            lineNumbersMinChars: narrow ? 3 : 5,
             fontFamily: differSettings.fontFamily,
           }}
           width={differSettings.editorWidth}
-          height={differSettings.editorHeight}
+          height="100%"
+          onMount={setEditor}
         />
       </div>
     </div>

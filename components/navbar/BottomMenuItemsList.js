@@ -56,7 +56,7 @@ export default function BottomMenuItemsList({ session }) {
       {/* Profile link (only if registered) */}
       {user?.username && (
         <>
-          <p className="px-2 pb-1 font-mono text-[0.65rem] uppercase tracking-widest text-muted-foreground/60">
+          <p className="px-2 pb-1 text-[0.65rem] text-muted-foreground">
             Account
           </p>
           {menuItems.bottom.map((item) => {

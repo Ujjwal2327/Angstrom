@@ -1,0 +1,93 @@
+/* TEMPORARY COMPATIBILITY LAYER.
+   Holds the old classes that not-yet-redesigned pages still reference, rewritten
+   as plain CSS against the new tokens. Each redesigned page stops using these;
+   delete this file when none are left. Nothing new should be added here. */
+
+.text-wrap-balance { text-wrap: balance; }
+.text-wrap-pretty { text-wrap: pretty; }
+.text-accent-link { color: var(--bronze-text); }
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--bronze), var(--foreground), var(--bronze));
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.gradient-text-static {
+  background: linear-gradient(120deg, var(--foreground) 30%, var(--bronze) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.glass {
+  background: color-mix(in oklab, var(--background) 75%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+.glass-card {
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scale-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes slide-right { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.animate-fade-up { animation: fade-up 0.45s ease both; }
+.animate-fade-in { animation: fade-in 0.4s ease both; }
+.animate-scale-in { animation: scale-in 0.35s ease both; }
+.animate-slide-right { animation: slide-right 0.4s ease both; }
+
+.loading { pointer-events: none; user-select: none; cursor: not-allowed; }
+.h-screen { height: calc(var(--vh, 1vh) * 100); }
+.full-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 999; }
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--bronze-text);
+}
+.section-num {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  color: color-mix(in oklab, var(--foreground) 4%, transparent);
+  font-size: clamp(4.5rem, 14vw, 11rem);
+}
+
+/* Sanitised rich text (achievements) until the Highlights rebuild replaces it. */
+.rich-text > * + * { margin-top: 1rem; }
+.rich-text h2 { font-size: 1.5rem; font-weight: 700; }
+.rich-text a { color: var(--bronze-text); text-decoration: underline; text-underline-offset: 2px; }
+.rich-text ul { list-style: disc; padding-left: 1.25rem; }
+.rich-text blockquote { border-left: 2px solid var(--bronze); padding-left: 1rem; font-style: italic; color: var(--muted-foreground); }
+.rich-text pre { background: var(--muted); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.875rem; }
+.rich-text code { font-family: var(--font-mono); font-size: 0.875rem; background: var(--muted); padding: 0.125rem 0.375rem; border-radius: 0.25rem; }
+.rich-text pre code { background: transparent; padding: 0; }
+
+@keyframes l23 { 100% { transform: rotate(1turn); } }
+.spinner {
+  aspect-ratio: 1;
+  display: grid;
+  border-radius: 50%;
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / 50%) 30%, #0000 0 70%, rgb(0 0 0 / 100%) 0) 50% / 8% 100%,
+    linear-gradient(90deg, rgb(0 0 0 / 25%) 30%, #0000 0 70%, rgb(0 0 0 / 75%) 0) 50% / 100% 8%;
+  background-repeat: no-repeat;
+  animation: l23 1s infinite steps(12);
+}
+.spinner::before, .spinner::after { content: ""; grid-area: 1/1; border-radius: 50%; background: inherit; opacity: 0.915; transform: rotate(30deg); }
+.spinner::after { opacity: 0.83; transform: rotate(60deg); }
+
+@keyframes l4 { to { clip-path: inset(0 -1ch 0 0); } }
+.loader { width: fit-content; font-weight: bold; font-family: monospace; font-size: 20px; clip-path: inset(0 3ch 0 0); animation: l4 2s steps(4) infinite; }
+.loader:before { content: "Loading..."; }

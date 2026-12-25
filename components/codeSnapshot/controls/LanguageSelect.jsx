@@ -54,7 +54,7 @@ export default function LanguageSelect() {
         Language
       </label>
       <Select value={language} onValueChange={handleChange}>
-        <SelectTrigger className="w-44">
+        <SelectTrigger aria-label="Language" className="w-44">
           {autoDetectLanguage && <WandSparkles className="mr-2" size={20} />}
           <SelectValue placeholder="Select Language" />
         </SelectTrigger>

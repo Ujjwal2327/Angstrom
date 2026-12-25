@@ -7,7 +7,9 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
-import { Badge } from "@/components/ui/badge";
+import BrandIcon from "@/components/BrandIcon";
+import ProjectImage from "../shared/ProjectImage";
+import { arrayMove } from "@dnd-kit/sortable";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DeleteDialog } from "../shared/DeleteDialog";
@@ -24,7 +26,7 @@ import {
 // ProjectsSection (below) for why "Personal" isn't one of them.
 const CATEGORY_SUGGESTIONS = ["Client Work", "Independent"];
 
-function ProjectRow({ item, index, control, remove, skills }) {
+function ProjectRow({ item, index, control, remove, skills, previews }) {
   const { attributes, listeners, setNodeRef, style } = useSortableItem(item.id);
 
   return (
@@ -109,13 +111,14 @@ function ProjectRow({ item, index, control, remove, skills }) {
           )}
         />
       </div>
+      <ProjectImage index={index} previews={previews} />
       <FormField
         control={control}
         name={`projects.${index}.skills`}
         render={({ field }) => (
           <FormItem>
             <FormControl>
-              <ProjectSkillsComponent skills={skills} field={field} />
+              <ProjectSkills id={`project-skills-${item.id}`} skills={skills} field={field} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -148,6 +151,7 @@ export default function ProjectsSection({
   remove,
   move,
   control,
+  previews,
 }) {
   return (
     <div>
@@ -175,6 +179,7 @@ export default function ProjectsSection({
             control={control}
             remove={remove}
             skills={skills}
+            previews={previews}
           />
         ))}
       </SortableList>
@@ -182,12 +187,13 @@ export default function ProjectsSection({
       <Button
         type="button"
         variant="secondary"
-        className="rounded-none mt-2"
+        className="mt-2"
         onClick={() =>
           append({
             order: fields.length,
             name: "",
             live_url: "",
+            image: "",
             code_url: "",
             category: "",
             skills: [],
@@ -202,51 +208,39 @@ export default function ProjectsSection({
   );
 }
 
-function ProjectSkillsComponent({ skills, field }) {
-  const toggleSkillSelection = (item) => {
-    let updatedSkills;
-    if (field.value.includes(item)) {
-      updatedSkills = field.value.filter((skill) => skill !== item);
-    } else {
-      updatedSkills = [...field.value, item];
-    }
-    field.onChange(updatedSkills);
-  };
-
+function SelectedSkill({ skill, onRemove }) {
+  const { attributes, listeners, setNodeRef, style } = useSortableItem(skill);
   return (
-    <div>
-      <div className="w-full bg-background border border-border py-2 max-h-44 overflow-auto">
-        {field.value.map((item) => (
-          <Badge
-            key={item}
-            type="button"
-            variant={field.value.includes(item) ? "secondary" : "ghost"}
-            onClick={() => toggleSkillSelection(item)}
-            className="cursor-pointer my-2 mx-3 rounded-none"
-            aria-label={`remove skill ${item}`}
-          >
-            {item}
-          </Badge>
-        ))}
-        {skills
-          .filter((item) => !field.value.includes(item))
-          .map((item) => (
-            <Badge
-              key={item}
-              type="button"
-              variant="ghost"
-              onClick={() => toggleSkillSelection(item)}
-              className="cursor-pointer my-2 mx-3 rounded-none"
-              aria-label={`add skill ${item}`}
-            >
-              {item}
-            </Badge>
+    <span ref={setNodeRef} style={style} className="inline-flex items-center gap-2 rounded-md bg-espresso px-3 py-1.5 text-sm text-espresso-foreground">
+      <span {...attributes} {...listeners} className="inline-flex cursor-grab touch-none items-center gap-2">
+        <BrandIcon name={skill} className="size-4" />
+        {skill}
+      </span>
+      <button type="button" onClick={onRemove} aria-label={`remove skill ${skill}`} className="cursor-pointer">×</button>
+    </span>
+  );
+}
+
+function ProjectSkills({ id, skills, field }) {
+  const rest = skills.filter((s) => !field.value.includes(s)).sort((a, b) => a.localeCompare(b));
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">Used in this project. Drag to reorder.</p>
+      <div className="flex flex-wrap gap-2">
+        <SortableList id={id} orientation="horizontal" items={field.value} onReorder={(a, b) => field.onChange(arrayMove(field.value, a, b))}>
+          {field.value.map((s) => (
+            <SelectedSkill key={s} skill={s} onRemove={() => field.onChange(field.value.filter((x) => x !== s))} />
           ))}
-        {!field.value.length && (
-          <div className="w-full text-center text-destructive">
-            No Skills Selected
-          </div>
-        )}
+        </SortableList>
+        {!field.value.length && <span className="text-sm text-destructive">No skills selected</span>}
+      </div>
+      <div className="flex max-h-40 flex-wrap gap-2 overflow-auto border-y border-border py-3">
+        {rest.map((s) => (
+          <button key={s} type="button" onClick={() => field.onChange([...field.value, s])} className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm">
+            <BrandIcon name={s} className="size-4" />
+            {s}
+          </button>
+        ))}
       </div>
     </div>
   );

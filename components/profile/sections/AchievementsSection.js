@@ -17,20 +17,38 @@ export default function AchievementsSection({
   id,
   index,
   achievements,
+  highlights,
   noBorder,
 }) {
+ if (highlights?.length) {
+    return (
+      <SectionShell id={id} title="Highlights">
+        <div className="grid gap-y-12 md:grid-cols-3">
+          {highlights.map((h) => (
+            <div key={h.id} className="min-w-0 break-words px-2 md:border-l md:border-border md:px-8">
+              {h.label && <p className="text-sm text-bronze-text">{h.label}</p>}
+              {h.figure && <p className="mt-2 font-display text-6xl font-bold leading-none">{h.figure}</p>}
+              <h3 className="mt-4 text-2xl">{h.title}</h3>
+              {h.description && <p className="mt-2 leading-relaxed text-muted-foreground">{h.description}</p>}
+            </div>
+          ))}
+        </div>
+      </SectionShell>
+    );
+  }
+  const columns = (achievements || "").split(/(?=<h2)/).filter((s) => s.trim());
   return (
     <SectionShell
       id={id}
       index={index}
-      title="highlights"
-      was="achievements"
-      noBorder={noBorder}
+      title="Highlights"
     >
-      <div
-        className="rich-text max-w-3xl text-foreground/90 leading-relaxed text-[clamp(1rem,1.8vw,1.2rem)]"
-        dangerouslySetInnerHTML={{ __html: achievements }}
-      />
+      {/* Each heading becomes its own column. */}
+      <div className={columns.length > 1 ? "grid gap-y-10 md:grid-cols-3 md:divide-x md:divide-border" : "text-center"}>
+        {columns.map((html, i) => (
+          <div key={i} className="rich-text px-2 text-lg leading-relaxed md:px-8" dangerouslySetInnerHTML={{ __html: html }} />
+        ))}
+      </div>
     </SectionShell>
   );
 }

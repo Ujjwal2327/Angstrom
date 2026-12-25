@@ -11,6 +11,7 @@ export default function DarkModeSwitch() {
         DarkMode
       </label>
       <Switch
+        aria-label="Dark mode"
         checked={darkMode}
         onCheckedChange={(checked) =>
           setEffectiveSettings({ darkMode: checked })

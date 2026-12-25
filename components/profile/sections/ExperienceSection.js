@@ -23,11 +23,10 @@ export default function ExperienceSection({ id, index, experience, noBorder }) {
     <SectionShell
       id={id}
       index={index}
-      title="changelog"
-      was="experience"
-      noBorder={noBorder}
+      title="Experience"
+      note="Where I have worked."
     >
-      <ol className="min-w-0">
+      <ol className="mx-auto max-w-3xl min-w-0">
         {experience.map((item, i) => {
           const isPresent = !item.end || item.end === "Present";
           const endLabel = isPresent ? "Present" : item.end;
@@ -45,11 +44,11 @@ export default function ExperienceSection({ id, index, experience, noBorder }) {
               className="group grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_2.5rem_minmax(0,1fr)] [--dot:4rem] sm:[--dot:2.7rem]"
             >
               {/* Dates (sm and up) */}
-              <div className="row-start-1 col-start-1 hidden sm:block pt-[2.1rem] text-right font-mono text-xs leading-5 tabular-nums">
+              <div className="row-start-1 col-start-1 hidden sm:block pt-[2.1rem] text-right text-xs leading-5 tabular-nums">
                 <span className="block text-foreground/80">{item.start}</span>
                 <span
                   className={`block ${
-                    isPresent ? "text-primary" : "text-muted-foreground/60"
+                    isPresent ? "text-primary" : "text-muted-foreground"
                   }`}
                 >
                   {`→ ${endLabel}`}
@@ -64,19 +63,16 @@ export default function ExperienceSection({ id, index, experience, noBorder }) {
                 />
                 <span
                   aria-hidden="true"
-                  className={`absolute left-1/2 top-[var(--dot)] z-10 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-background transition-colors duration-200 group-hover:border-primary group-hover:bg-primary/30 ${
-                    isPresent ? "border-primary" : "border-border"
+                  className={`absolute left-1/2 top-[var(--dot)] z-10 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border bg-background transition-colors duration-200 group-hover:border-primary group-hover:bg-primary/30 ${
+                    isPresent ? "border-bronze bg-bronze" : "border-bronze"
                   }`}
                 >
-                  {isPresent && (
-                    <span className="absolute -inset-0.5 animate-ping rounded-full bg-primary/40 motion-reduce:hidden" />
-                  )}
                 </span>
               </div>
 
               {/* Role, company, description */}
               <div className="row-start-1 col-start-2 sm:col-start-3 min-w-0 py-8 pl-2 sm:pl-0">
-                <p className="sm:hidden mb-1.5 font-mono text-xs leading-4 tabular-nums text-muted-foreground">
+                <p className="sm:hidden mb-1.5 text-xs leading-4 tabular-nums text-muted-foreground">
                   {item.start}
                   <span className="mx-1.5 opacity-60">→</span>
                   <span className={isPresent ? "text-primary" : ""}>

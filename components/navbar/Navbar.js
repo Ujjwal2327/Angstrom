@@ -14,8 +14,8 @@ import { auth } from "@/auth";
 import { getUserByEmail } from "@/action/user";
 import { Suspense } from "react";
 import Link from "next/link";
-import { FaGithub } from "react-icons/fa";
 import Logo from "../Logo";
+import ThemeToggle, { ThemeSwitch } from "./ThemeToggle";
 
 // Resolves the signed-in person's username on the server (Redis-cached via
 // getUserByEmail) so the desktop account control renders in its final form,
@@ -46,7 +46,7 @@ export default async function Navbar() {
   const session = await auth();
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 h-14 glass border-b border-border/50">
+    <header className="site-nav fixed top-0 inset-x-0 z-50 h-14 glass border-b border-border/50">
       <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
         {/* Left — logo + wordmark, then tool links from lg up */}
         <div className="flex items-center gap-6 min-w-0">
@@ -56,7 +56,7 @@ export default async function Navbar() {
             aria-label="Angstrom home"
           >
             <Logo />
-            <span className="font-mono font-bold text-sm tracking-wide text-foreground group-hover:text-primary transition-colors duration-200">
+            <span className="font-display font-bold text-sm tracking-wide text-foreground group-hover:text-primary transition-colors duration-200">
               Angstrom
             </span>
           </Link>
@@ -66,16 +66,9 @@ export default async function Navbar() {
         {/* Right — command palette, GitHub link, account (lg+), menu (<lg) */}
         <div className="flex items-center gap-3">
           <CommandPalette signedIn={Boolean(session?.user?.email)} />
-
-          <Link
-            href="https://github.com/Ujjwal2327/Angstrom"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-foreground transition-colors duration-200"
-            aria-label="View source on GitHub"
-          >
-            <FaGithub size={18} />
-          </Link>
+          <div className="hidden lg:block">
+            <ThemeToggle />
+          </div>
 
           {/* Desktop: sign in / avatar menu. Hidden below lg. */}
           <Suspense
@@ -105,7 +98,7 @@ export default async function Navbar() {
                       aria-label="Angstrom home"
                     >
                       <Logo />
-                      <span className="font-mono font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                      <span className="font-display font-bold text-sm text-foreground group-hover:text-primary transition-colors">
                         Angstrom
                       </span>
                     </Link>
@@ -115,6 +108,10 @@ export default async function Navbar() {
                 {/* Navigation items */}
                 <div className="flex-1 overflow-y-auto py-3 px-3">
                   <TopMenuItemsList />
+                </div>
+
+                <div className="border-t border-border/60 px-3 py-3">
+                  <ThemeSwitch />
                 </div>
 
                 {/* Bottom: auth actions */}

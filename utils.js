@@ -40,6 +40,7 @@ export function resolveUrl(url, defaultUrl) {
   if (!url || typeof url !== "string") return defaultUrl;
   const trimmedUrl = url.trim();
   if (!trimmedUrl) return defaultUrl;
+  if (/^\/(?!\/)/.test(trimmedUrl)) return trimmedUrl;
   try {
     new URL(trimmedUrl);
     return trimmedUrl;
@@ -138,18 +139,16 @@ export function normalizeJsonValue(value) {
       parsedValue = parsedValue.slice(1, -1); // Remove the double quotes
     }
 
-    // Remove any trailing commas before closing brackets or braces
-    parsedValue = parsedValue.replace(/,\s*([\]}])/g, "$1");
-
-    // Normalize the string to valid JSON format by adding quotes around object keys
-    parsedValue = parsedValue.replace(/(\w+):/g, '"$1":'); // Add quotes around keys for object-like strings
-
-    // Replace single quotes with double quotes for string values in object or array
-    parsedValue = parsedValue.replace(/'([^']+)'/g, '"$1"'); // Replace single quotes with double quotes for values
-
-    // Handle array-like structures with JSON-compliant replacements
-    parsedValue = parsedValue.replace(/undefined/g, "null"); // Replace undefined with null
-    parsedValue = parsedValue.replace(/\bNaN\b/g, "null"); // Replace NaN with null
+    // One pass that reads whole strings first, so their contents are never edited.
+    parsedValue = parsedValue.replace(
+      /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|,(?=\s*[\]}])|([A-Za-z_$][\w$]*)(?=\s*:)|\b(?:undefined|NaN)\b/g,
+      (match, double, single, key) => {
+        if (double !== undefined) return match;
+        if (single !== undefined) return JSON.stringify(single.replace(/\\'/g, "'"));
+        if (key) return `"${key}"`;
+        return match === "," ? "" : "null";
+      },
+    );
 
     // Parse the normalized value if it looks like an array or object
     if (/^[{\[][\s\S]*[}\]]$/.test(parsedValue)) {

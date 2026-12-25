@@ -1,5 +1,4 @@
-import { BookOpen, Braces, SquareDashedBottomCode } from "lucide-react";
-import Image from "next/image";
+import { BookOpen, Braces, FileText, SquareDashedBottomCode } from "lucide-react";
 
 export const menuItems = {
   top: [
@@ -13,24 +12,7 @@ export const menuItems = {
     {
       name: "Markdown Editor",
       path: "/markdown-editor",
-      iconSrc: (
-        <Image
-          src="/icons/navbar/Markdown Editor.svg"
-          alt="markdown logo"
-          width={25}
-          height={25}
-          className="relative -right-10"
-        />
-      ),
-      iconSrcLight: (
-        <Image
-          src="/icons/navbar/Markdown Editor Light.svg"
-          alt="markdown logo"
-          width={25}
-          height={25}
-          className="relative -right-10"
-        />
-      ),
+      icon: <FileText size={20} />,
     },
     // { name: "Tasks", path: "/tasks", icon: <ListTodo size={20} /> },
   ],
@@ -44,6 +26,46 @@ export const profileIconBaseUrl = `${iconBaseUrl}profiles/`;
 export const skillIconBaseUrl = `${iconBaseUrl}categorizedSkills/`;
 
 export const profiles = {
+  threads: {
+    name: "Threads",
+    base_url: "https://www.threads.com/@",
+    icon: "https://cdn.simpleicons.org/threads",
+  },
+  gitlab: {
+    name: "GitLab",
+    base_url: "https://gitlab.com/",
+    icon: "https://cdn.simpleicons.org/gitlab",
+  },
+  bluesky: {
+    name: "Bluesky",
+    base_url: "https://bsky.app/profile/",
+    icon: "https://cdn.simpleicons.org/bluesky",
+  },
+  huggingface: {
+    name: "Hugging Face",
+    base_url: "https://huggingface.co/",
+    icon: "https://cdn.simpleicons.org/huggingface",
+  },
+  reddit: {
+    name: "Reddit",
+    base_url: "https://www.reddit.com/user/",
+    icon: "https://cdn.simpleicons.org/reddit",
+  },
+  producthunt: {
+    name: "Product Hunt",
+    base_url: "https://www.producthunt.com/@",
+    icon: "https://cdn.simpleicons.org/producthunt",
+  },
+  substack: {
+    name: "Substack",
+    base_url: "https://substack.com/@",
+    icon: "https://cdn.simpleicons.org/substack",
+  },
+  npm: {
+    name: "npm",
+    base_url: "https://www.npmjs.com/~",
+    icon: "https://cdn.simpleicons.org/npm",
+  },
   behance: {
     name: "Behance",
     base_url: "https://www.behance.net/",
@@ -172,8 +194,27 @@ export const profiles = {
 };
 
 export const categorizedSkills = {
+  tools: {
+    skills: {
+      "claude": {},
+      "claude code": {},
+      "chatgpt": {},
+      "codex": {},
+      "cursor": {},
+      "github copilot": {},
+      "windsurf": {},
+      "v0": {},
+      "perplexity": {},
+      "ollama": {},
+      "n8n": {},
+      "vscode": {},
+    },
+    title: "Tools",
+  },
   ai_ml: {
     skills: {
+      "openai": {},
+      "gemini": {},
       opencv: {
         icon: `${skillIconBaseUrl}ai_ml/opencv.svg`,
         url: "https://opencv.org/",
@@ -216,6 +257,9 @@ export const categorizedSkills = {
   },
   baas: {
     skills: {
+      "supabase": {},
+      "convex": {},
+      "vercel": {},
       amplify: {
         icon: `${skillIconBaseUrl}baas/amplify.svg`,
         url: "https://aws.amazon.com/amplify/",
@@ -237,6 +281,13 @@ export const categorizedSkills = {
   },
   backend_dev: {
     skills: {
+      "prisma": {},
+      "drizzle": {},
+      "zod": {},
+      "authjs": {},
+      "clerk": {},
+      "socket.io": {},
+      "payment-gateway": {},
       express: {
         icon: `${skillIconBaseUrl}backend_dev/express.svg`,
         url: "https://expressjs.com",
@@ -462,6 +513,16 @@ export const categorizedSkills = {
   },
   frontend_dev: {
     skills: {
+      "shadcn-ui": {},
+      "radix-ui": {},
+      "react-hook-form": {},
+      "zustand": {},
+      "tanstack-query": {},
+      "react-flow": {},
+      "tiptap": {},
+      "recharts": {},
+      "monaco-editor": {},
+      "mermaid": {},
       angular: {
         icon: `${skillIconBaseUrl}frontend_dev/angular.svg`,
         url: "https://angular.io",
@@ -702,6 +763,9 @@ export const categorizedSkills = {
   },
   other: {
     skills: {
+      "ffmpeg": {},
+      "webassembly": {},
+      "yt-dlp": {},
       arduino: {
         icon: `${skillIconBaseUrl}other/arduino.svg`,
         url: "https://www.arduino.cc/",
@@ -866,6 +930,13 @@ export const skills = Object.entries(categorizedSkills).reduce(
 
 export const default_user_pic = "/images/default_user_pic.png";
 
+// Alphabetical, so a platform is easy to find in the form.
+for (const key of Object.keys(profiles).sort()) {
+  const value = profiles[key];
+  delete profiles[key];
+  profiles[key] = value;
+}
+
 // ── Public profile sections ─────────────────────────────────────────────────
 // The 5 sections on a live /users/[username] profile that a user can reorder
 // (components/forms/ProfileForm/sections/SectionOrderSection.js) or hide
@@ -878,10 +949,10 @@ export const default_user_pic = "/images/default_user_pic.png";
 // order of these keys doubles as the default section order (education last).
 export const sectionMeta = {
   achievements: { was: "achievements", label: "highlights" },
-  experience: { was: "experience", label: "changelog" },
-  projects: { was: "projects", label: "proof of work" },
+  experience: { was: "experience", label: "experience" },
+  projects: { was: "projects", label: "projects" },
   skills: { was: "skills", label: "stack" },
-  education: { was: "education", label: "degree" },
+  education: { was: "education", label: "education" },
 };
 
 export const defaultSectionOrder = Object.keys(sectionMeta);

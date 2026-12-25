@@ -6,7 +6,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { formSchema } from "./schemas/formSchema";
 import BasicInfoSection from "./sections/BasicInfoSection";
 import SectionOrderSection from "./sections/SectionOrderSection";
-import AchievementsSection from "./sections/AchievementsSection";
+import HighlightsSection from "./sections/HighlightsSection";
 import ProfilesSection from "./sections/ProfilesSection";
 import SkillsSection from "./sections/SkillsSection";
 import ExperienceSection from "./sections/ExperienceSection";
@@ -22,11 +22,23 @@ import { useEffect, useState } from "react";
 import useStore from "@/stores/useStore";
 import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
-import { isSameObject } from "@/utils";
 import { CheckCircle } from "lucide-react";
 import { readJson } from "@/lib/readJson";
 
-export default function ProfileForm({ user }) {
+// Empty and missing count as the same, so typing and then erasing is no change.
+const comparable = (v) => {
+  if (v instanceof Date) return v.toISOString();
+  if (Array.isArray(v)) return v.map(comparable);
+  if (!v || typeof v !== "object") return v;
+  return Object.fromEntries(
+    Object.keys(v)
+      .sort()
+      .filter((k) => v[k] !== "" && v[k] != null)
+      .map((k) => [k, comparable(v[k])]),
+  );
+};
+
+export default function ProfileForm({ user, previews }) {
   const [loading, setLoading] = useState(false);
   const { setUser } = useStore();
   const router = useRouter();
@@ -61,11 +73,15 @@ export default function ProfileForm({ user }) {
     move: moveEducation,
   } = useFieldArray({ control, name: "education" });
 
+  const changed =
+    JSON.stringify(comparable(watch())) !==
+    JSON.stringify(comparable(formState.defaultValues));
+
   const skills = watch("skills");
   const sectionOrder = watch("sectionOrder");
 
   const onSubmit = async (formdata) => {
-    if (isSameObject(formdata, form.control._defaultValues)) {
+    if (!changed) {
       toast.info("No changes to save.");
       return;
     }
@@ -151,11 +167,9 @@ export default function ProfileForm({ user }) {
             has no bottom margin of its own — the original first section,
             FormSectionShell, supplied the gap via its own py-14). Matching
             that same top padding here restores the gap. */}
-        <div className="pt-14 sm:pt-16 pb-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border">
+        <div className="mt-10 flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.12em] text-primary mb-1.5">
-              {`// optional`}
-            </div>
+            <h2 className="mb-1 text-2xl">Import with AI</h2>
             <p className="text-sm text-muted-foreground max-w-md">
               Let an AI research your links and rewrite the whole profile in one
               pass — you review everything below before saving.
@@ -178,10 +192,10 @@ export default function ProfileForm({ user }) {
 
         <FormSectionShell
           index="03"
-          title="achievements"
-          description="Awards, certifications, or milestones worth calling out."
+          title="highlights"
+          description="The things you most want noticed, shown in three columns."
         >
-          <AchievementsSection control={control} />
+          <HighlightsSection control={control} />
         </FormSectionShell>
 
         <FormSectionShell
@@ -225,6 +239,7 @@ export default function ProfileForm({ user }) {
           description="Add a live link to get an automatic screenshot — otherwise we show your GitHub repo card. Give a couple of projects the same Category and a filter appears automatically on your live profile."
         >
           <ProjectsSection
+            previews={previews}
             skills={skills}
             fields={projectFields}
             append={appendProject}
@@ -244,23 +259,16 @@ export default function ProfileForm({ user }) {
           />
         </FormSectionShell>
 
-        {/* Sticky save bar */}
-        <div className="sticky bottom-0 z-20 bg-background/95 backdrop-blur border-t border-border -mx-5 sm:-mx-8 px-5 sm:px-8 py-4 mt-10">
-          <Button
-            type="submit"
-            disabled={loading}
-            className="w-full max-w-xs mx-auto flex rounded-none font-mono uppercase tracking-wide text-sm h-11"
-            aria-label="Save your portfolio changes"
-          >
-            {loading ? (
-              <span className="flex items-center gap-2">
-                saving <Spinner className="size-4" />
-              </span>
-            ) : (
-              "save changes →"
-            )}
+        {changed && (
+        <div className="surface-glass sticky bottom-0 z-20 mt-10 flex justify-end gap-3 border-t border-border py-4">
+          <Button type="button" variant="ghost" disabled={loading} onClick={() => form.reset()}>
+            Discard
+          </Button>
+          <Button type="submit" disabled={loading} aria-label="Save your portfolio changes">
+            {loading ? <>Saving <Spinner className="size-4" /></> : "Save changes"}
           </Button>
         </div>
+        )}
       </form>
     </Form>
   );

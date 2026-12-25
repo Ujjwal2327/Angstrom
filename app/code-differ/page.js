@@ -1,5 +1,7 @@
 import CodeDiffer from "@/components/CodeDiffer";
 
+import ToolShell from "@/components/ToolHeader";
+
 export function generateMetadata() {
   return {
     title: `Code Differ | Angstrom`,
@@ -8,5 +10,9 @@ export function generateMetadata() {
 }
 
 export default function CodeDifferPage() {
-  return <CodeDiffer />;
+  return (
+    <ToolShell fit title="Code Differ" text="Compare two versions side by side.">
+      <CodeDiffer />
+    </ToolShell>
+  );
 }

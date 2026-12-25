@@ -22,9 +22,9 @@ export default function HeaderNav() {
             key={item.path}
             href={item.path}
             aria-current={isActive ? "page" : undefined}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-150 ${
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 ${
               isActive
-                ? "bg-primary/10 text-primary"
+                ? "bg-sand text-foreground"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
             }`}
           >

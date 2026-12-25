@@ -4,7 +4,6 @@
 // it is missing, the block points to the first linked profile it can find
 // (LinkedIn, then GitHub, then Twitter, then anything else). With neither,
 // the contact block is left out and only the end-of-file divider shows.
-import Link from "next/link";
 import { profiles as profileMeta } from "@/constants";
 
 const PREFERRED = ["linkedin", "github", "twitter"];
@@ -25,50 +24,21 @@ export default function FooterCta({ email, profiles }) {
   const contactProfile = email ? null : pickContactProfile(profiles);
   const hasContact = Boolean(email || contactProfile);
 
-  const headingClass =
-    "block font-black text-[clamp(1.5rem,5vw,3rem)] tracking-tight text-foreground/80 hover:text-primary transition-colors duration-200 leading-tight break-words";
+  if (!hasContact) return <footer className="h-32" />;
 
   return (
-    <footer className="max-w-5xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
-      {/* Horizontal rule with label */}
-      <div className={`relative ${hasContact ? "mb-12" : ""}`}>
-        <div className="absolute inset-0 flex items-center" aria-hidden="true">
-          <div className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="px-4 bg-background font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50">
-            eof
-          </span>
-        </div>
+    <footer className="mx-auto max-w-[1200px] px-3 pt-36 pb-6">
+      <div className="rounded-4xl bg-[#1f1c19] bg-[radial-gradient(60%_80%_at_10%_0%,rgb(201_169_106/0.25),transparent)] px-6 py-24 text-center text-[#f1ebdd]">
+        <h2 className="text-5xl sm:text-7xl">Get in touch</h2>
+        <p className="mt-5 text-lg text-[#a9a18c]">Open to opportunities and good conversations.</p>
+        <a
+          href={email ? `mailto:${email}` : contactProfile.href}
+          {...(!email && { target: "_blank", rel: "noopener noreferrer" })}
+          className="mt-10 inline-block max-w-full break-words rounded-lg bg-[#f1ebdd] px-8 py-4 text-[#1f1c19]"
+        >
+          {email || `Find me on ${contactProfile.label}`}
+        </a>
       </div>
-
-      {hasContact && (
-        <div className="text-center space-y-4">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/50">
-            get in touch
-          </p>
-
-          {email ? (
-            <Link href={`mailto:${email}`} className={headingClass}>
-              {email}
-            </Link>
-          ) : (
-            <Link
-              href={contactProfile.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={headingClass}
-            >
-              Find me on {contactProfile.label} ↗
-            </Link>
-          )}
-
-          <p className="text-sm text-muted-foreground/50 font-mono">
-            — open to opportunities, collaborations, and interesting
-            conversations
-          </p>
-        </div>
-      )}
     </footer>
   );
 }

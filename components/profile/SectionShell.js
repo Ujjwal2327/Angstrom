@@ -1,47 +1,12 @@
-// components/profile/SectionShell.js
-//
-// `was` is optional. When present, the heading shows the plain/expected
-// word struck through immediately before the real `title` — e.g.
-// "// achievements  highlights", with "achievements" crossed out — instead
-// of the plain "// {title}" this always rendered before. Every other prop
-// behaves exactly as it did.
-
-export default function SectionShell({
-  id,
-  index,
-  title,
-  was,
-  children,
-  noBorder,
-}) {
+export default function SectionShell({ id, title, note, children }) {
   return (
-    <section
-      id={id}
-      // scroll-mt-28 on mobile: fixed navbar (56px) + sticky mobile tab bar (~56px)
-      // scroll-mt-20 on lg: fixed navbar (56px) + breathing room
-      className={`relative max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-28 lg:scroll-mt-20 ${
-        noBorder ? "" : "border-b border-border"
-      }`}
-    >
-      {/* Ghost index number — decorative watermark */}
-      <span aria-hidden="true" className="section-num top-4 left-5 sm:left-8">
-        {index}
-      </span>
-
-      <div className="relative z-10">
-        {/* // section-title label */}
-        <div className="mono-label mb-10 sm:mb-14 flex items-baseline gap-x-2 flex-wrap">
-          {was ? (
-            <>
-              <s className="font-normal text-muted-foreground/35">{`// ${was}`}</s>
-              <span>{title}</span>
-            </>
-          ) : (
-            `// ${title}`
-          )}
-        </div>
-        {children}
+    <section id={id} className="mx-auto max-w-[1200px] scroll-mt-36 px-5 pt-28 sm:pt-36">
+      <div className="mb-14 text-center">
+        <span className="diamond" />
+        <h2 className="mt-5 text-4xl sm:text-6xl">{title}</h2>
+        {note && <p className="mt-4 text-lg text-muted-foreground">{note}</p>}
       </div>
+      {children}
     </section>
   );
 }

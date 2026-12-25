@@ -11,11 +11,19 @@ const Toaster = ({
     (<Sonner
       theme={theme}
       className="toaster group"
+      style={{
+        "--normal-bg": "var(--card)",
+        "--normal-text": "var(--foreground)",
+        "--normal-border": "var(--border)",
+      }}
       toastOptions={{
         classNames: {
           toast:
             "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
           description: "group-[.toast]:text-muted-foreground",
+          info: "[&_[data-icon]]:text-bronze",
+          success: "[&_[data-icon]]:text-success",
+          error: "[&_[data-icon]]:text-destructive",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton:

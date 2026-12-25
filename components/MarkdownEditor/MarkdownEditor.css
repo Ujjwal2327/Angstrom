@@ -21,54 +21,13 @@ body .w-md-editor-text-input {
 .MDEditor {
   height: auto !important;
   display: flex !important;
-  height: calc(var(--vh, 1vh) * 100 - 7.5rem) !important;
+  height: 0 !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
 }
 
 .MDEditor img[src$=".svg"] {
   margin: 3px 0;
-}
-
-.messageText {
-  fill: #D3D3D3 !important;
-}
-
-.label-container,
-.actor {
-  stroke: #CCCCCC !important;
-  fill: #1F2020 !important;
-}
-
-line {
-  stroke: #CCCCCC !important;
-}
-
-tspan {
-  fill: #D3D3D3 !important;
-}
-
-.flowchart-link {
-  stroke: #D3D3D3 !important;
-  /* Set stroke color */
-  fill: none;
-  /* No fill for the path */
-}
-
-[class^="messageLine"] {
-  stroke: #D3D3D3 !important;
-}
-
-.note {
-  stroke: #323232 !important;
-  fill: #474949 !important;
-}
-
-.nodeLabel p {
-  color: #C9C9C9 !important;
-}
-
-.edgeLabel p {
-  color: #C9C9C9 !important;
-  background-color: #585858 !important;
 }
 
 .w-md-editor-content {
@@ -77,6 +36,7 @@ tspan {
   position: static !important;
   flex: 1 !important;
   height: auto !important;
+  min-height: 0 !important;
   border: 0 !important;
 }
 
@@ -85,7 +45,7 @@ tspan {
   position: static !important;
   flex: 1 !important;
   height: auto !important;
-  min-height: auto !important;
+  min-height: 0 !important;
   max-height: auto !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -94,10 +54,10 @@ tspan {
 }
 
 .w-md-editor-preview {
-  border-top: 3px solid #30363D !important;
+  border-top: 3px solid var(--border) !important;
 }
 
-button[data-state] {
+.MDEditor button[data-state] {
   padding: 0 !important;
 }
 
@@ -122,4 +82,41 @@ button[data-state] {
     width: 17px;
     height: 17px;
   }
+}
+/* Toolbar */
+.MDEditor .w-md-editor-toolbar {
+  min-height: 52px !important;
+  padding: 8px 12px !important;
+  background: var(--card) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.MDEditor .w-md-editor-toolbar ul { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.MDEditor .w-md-editor-toolbar li { display: flex; }
+.MDEditor .w-md-editor-toolbar li button { width: 34px; height: 34px !important; color: var(--muted-foreground); }
+.MDEditor .w-md-editor-toolbar li button:hover { background: var(--sand); color: var(--foreground); }
+.MDEditor .w-md-editor-toolbar li button svg { width: 17px !important; height: 17px !important; }
+.MDEditor .md-divider { width: 1px; height: 18px; margin: 0 8px; background: var(--border); }
+.MDEditor .w-md-editor-toolbar li.active > button {
+  background: var(--sand) !important;
+  color: var(--foreground) !important;
+}
+@media (max-width: 767px) {
+  .MDEditor .w-md-editor-toolbar { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+  .MDEditor .w-md-editor-toolbar ul { flex-wrap: nowrap; }
+}
+
+/* Gold links in both panes. GitHub itself always shows links in its own blue. */
+.MDEditor .wmde-markdown a { color: var(--bronze-text) !important; }
+.MDEditor .w-md-editor-text-pre :is(.token.url, .token.url .token, .token.url-reference, .token.attr-value, .token.bold, .token.italic) {
+  color: var(--bronze-text) !important;
+}
+
+/* The library's accent is blue (focused buttons, checkboxes). Use ours. */
+.MDEditor, .MDEditor .wmde-markdown {
+  --color-accent-fg: var(--bronze-text) !important;
+  --color-accent-emphasis: var(--bronze) !important;
+}
+.MDEditor .w-md-editor-toolbar li > button:is(:focus, :active) {
+  background: var(--sand);
+  color: var(--foreground);
 }

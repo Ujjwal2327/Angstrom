@@ -42,7 +42,7 @@ export default function ProjectsGrid({ projects }) {
         <div
           role="tablist"
           aria-label="Filter projects by category"
-          className="flex flex-wrap gap-2 mb-6"
+          className="mb-10 flex flex-wrap justify-center gap-2"
         >
           {["all", ...categories].map((cat) => {
             const isActive = activeCategory === cat;
@@ -53,9 +53,9 @@ export default function ProjectsGrid({ projects }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3 py-1.5 rounded-full font-mono text-[0.65rem] uppercase tracking-wider transition-all duration-150 border ${
+                className={`cursor-pointer rounded-lg border px-5 py-2 text-sm capitalize transition ${
                   isActive
-                    ? "bg-primary/15 text-primary border-primary/25"
+                    ? "surface-satin border-transparent"
                     : "text-muted-foreground border-border hover:text-foreground hover:bg-muted/50"
                 }`}
               >

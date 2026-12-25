@@ -14,12 +14,8 @@ $excludeDirs = @(
 
 $excludeFiles = @(
     ".gitignore",
-    "components.json",
-    "eslint.config.mjs",
     "jsconfig.json",
-    "next.config.mjs",
     "package-lock.json",
-    "postcss.config.mjs",
     "README.md"
 )
 

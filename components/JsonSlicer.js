@@ -4,8 +4,6 @@ import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
 import { normalizeJsonValue } from "@/utils";
 import {
-  ArrowBigDown,
-  ArrowBigRight,
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
@@ -545,6 +543,7 @@ export default function JsonSlicer() {
                 <input
                   type="checkbox"
                   checked={isChecked}
+                  aria-label={`Select ${newPath}`}
                   onChange={() => toggleSelection(newPath, item)}
                   className="mr-1"
                 />
@@ -608,6 +607,7 @@ export default function JsonSlicer() {
               <input
                 type="checkbox"
                 checked={isChecked}
+                aria-label={`Select ${newPath}`}
                 onChange={() => toggleSelection(newPath, data[key])}
                 className="mr-1"
               />
@@ -681,17 +681,18 @@ export default function JsonSlicer() {
   );
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:gap-x-1 gap-y-7">
+    <div className="flex h-full flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-y-7 sm:flex-row sm:gap-x-6">
         {/* Input JSON panel */}
-        <div className="sm:w-1/3 flex flex-col gap-y-5">
-          <h2 className="font-bold text-xl">Input JSON</h2>
+        <div className="sm:w-1/3 flex min-h-0 flex-col gap-y-3">
+          <h2 className="text-2xl">Input JSON</h2>
           <Textarea
+            aria-label="Input JSON"
             value={inputJsonString}
             onChange={(e) => setInputJson(e.target.value)}
             aria-invalid={jsonError ? "true" : undefined}
             aria-describedby={jsonError ? "json-input-error" : undefined}
-            className={`w-full h-[calc(100vh-190px)] resize-none ${
+            className={`w-full h-80 sm:h-auto sm:min-h-0 sm:flex-1 resize-none espresso-panel rounded-xl border-0 p-4 font-mono text-sm ${
               jsonError
                 ? "border-destructive focus-visible:ring-destructive"
                 : ""
@@ -712,12 +713,10 @@ export default function JsonSlicer() {
           )}
         </div>
         {/* Arrows for visual flow */}
-        <ArrowBigRight className="size-10 self-center hidden sm:block" />
-        <ArrowBigDown className="size-10 self-center sm:hidden" />
         {/* JSON tree selection panel */}
-        <div className="sm:w-1/3 flex flex-col gap-y-5">
+        <div className="sm:w-1/3 flex min-h-0 flex-col gap-y-3">
           <div className="flex justify-between items-center">
-            <h2 className="font-bold text-xl">Filter Fields</h2>
+            <h2 className="text-2xl">Filter Fields</h2>
             <div className="flex items-center space-x-2">
               <Switch
                 id="bulk-mode"
@@ -727,7 +726,7 @@ export default function JsonSlicer() {
               <Label htmlFor="bulk-mode">Bulk Selection Mode</Label>
             </div>
           </div>
-          <div className="flex justify-between mb-2">
+          <div className="flex justify-between">
             <Button
               variant="outline"
               size="sm"
@@ -745,17 +744,15 @@ export default function JsonSlicer() {
               Collapse All
             </Button>
           </div>
-          <div className="w-full h-[calc(100vh-194px)] rounded-md overflow-auto border p-2">
+          <div className="w-full h-80 sm:h-auto sm:min-h-0 sm:flex-1 overflow-auto border-y border-border py-2">
             {parsedJson !== null && renderJsonTree(parsedJson)}
           </div>
         </div>
         {/* Arrows for visual flow */}
-        <ArrowBigRight className="size-10 self-center hidden sm:block" />
-        <ArrowBigDown className="size-10 self-center sm:hidden" />
         {/* Result JSON panel */}
-        <div className="sm:w-1/3 max-w-1/3 flex flex-col gap-y-5">
-          <h2 className="font-bold text-xl">Result JSON</h2>
-          <pre className="w-full h-[calc(100vh-190px)] rounded-md overflow-auto border p-2">
+        <div className="sm:w-1/3 flex min-h-0 min-w-0 flex-col gap-y-3">
+          <h2 className="text-2xl">Result JSON</h2>
+          <pre className="w-full h-80 sm:h-auto sm:min-h-0 sm:flex-1 espresso-panel overflow-auto rounded-xl p-4 font-mono text-sm">
             {filteredJsonResult}
           </pre>
           <Button onClick={copyToClipboard}>

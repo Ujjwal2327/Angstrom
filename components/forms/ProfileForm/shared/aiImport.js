@@ -19,89 +19,71 @@ const FENCE = "```";
 export function generateAiImportPrompt(user) {
   const current = getFormDefaultValues(user);
   const profileKeys = Object.keys(knownProfiles).join(", ");
-  const currentJson = JSON.stringify(current, null, 2);
+  const currentJson = JSON.stringify({ ...current, achievements: undefined }, null, 2);
 
-  return `You're helping optimize a developer's professional portfolio. Be thorough, be honest, and write like a sharp human — not like an AI.
+  return `You're helping optimize a developer's professional portfolio. Be thorough, be honest, and write like a sharp human, not like an AI.
 
 ## What to do
 
-1. Read the CURRENT PROFILE below, then everything under MY LINKS & EXTRA INFO at the very end.
-2. Actually open every link you're able to reach — GitHub repos, live project URLs, coding-profile pages, a resume, a personal site, anything. Read READMEs, check the real tech stack (package.json / requirements.txt / actual code, not a guess from the project's name), and understand what each project actually does and who it's for.
-3. For every project, find the ONE thing about it that's genuinely interesting and lead with that. Then say what it does, who it's for, and what problem it solves. Two to four sentences — no more. Don't describe what it's built with here — no framework, library, or tool names in this text. That's what the "skills" array is for; keep them separate.
-4. Build the skills list from everything you found: the current list, languages/frameworks you actually saw used in the repos, anything named in a resume or LinkedIn. Merge near-duplicates ("React" / "ReactJS" -> pick one), ordered strongest / most-used first.
-5. If a link is broken, private, or you can't open it (LinkedIn almost always blocks this) — don't guess. Say so in one short line above the JSON, and leave that piece of the profile exactly as it currently is.
-6. Order the "projects" array from strongest to weakest — not personal favorite, but "does this actually show real skill." The profile page renders them in a grid where project #1 and #4 in every group of four (then #5 and #8, #9 and #12, and so on) get a wide, prominent card, while #2 and #3 (then #6 and #7, ...) get a narrower one. Put the strongest project at #1, and try to land a strong second project on #4 rather than burying it at #2 or #3.
+1. Read CURRENT PROFILE and MY LINKS & EXTRA INFO at the end.
+2. Open every link you can reach: repos, live sites, coding profiles, resume, personal site. Read the actual code and dependency files, not just READMEs or project names.
+3. Write each project description in 2-4 sentences, in this order:
+   - Sentence 1: what it is, who it's for, and the main thing that sets it apart. A stranger should understand the project from this sentence alone.
+   - Next: the real use case. What problem does it solve, or what does it replace? What can someone do with it, start to finish?
+   - Last (optional): one concrete detail worth knowing.
+   Use plain words. Don't open with a teaser or an implementation detail, and don't just list features. No framework, library or tool names here; those go in "skills".
+4. Check every claim against the code, including claims already in my current descriptions (counts, limits, quality levels, "works offline", "demo doesn't work"). Fix what's wrong and tell me what you changed.
+5. Build the skills list from the current list, the repos, and my resume. Merge duplicates and order by strongest / most used.
+6. If you can't open a link, don't guess. Say so in one line and leave that part unchanged. If a project has no repo, use the live URL as code_url and tell me.
+7. Order projects from strongest to weakest. The page shows them in groups of four where #1 and #4 get wide cards (then #5 and #8, and so on), so put the strongest at #1 and another strong one at #4.
+8. Tell me about anything broken or risky you notice, such as exposed keys or a dead live demo.
+
+If I ask for a follow-up change, change only what I asked for and keep the rest word for word.
 
 ## How to write
 
-Everything you write has to be true. Never invent a number, a company, a technology, or a result you can't back up from what you were actually given or actually found. If you're not sure, write less, not more.
+- Everything must be true. Never invent a number, company, technology or result. If unsure, say less.
+- Sell the work, but with specifics, not adjectives.
+- No "passionate", "results-driven", "spearheaded", "seamlessly", "robust", "cutting-edge", "dynamic" or "synergy".
+- Don't start every description the same way.
 
-At the same time, actually try to sell the work. Most people undersell their own projects because they wrote the description in five minutes right after finishing them — you have time to look closer than they did.
-
-Avoid AI-sounding writing:
-- No "passionate about leveraging", "results-driven", "proven track record", "spearheaded", "seamlessly integrated", "robust solution", "cutting-edge", "dynamic", "synergy".
-- Don't start every project the same way ("This project is a...").
-- No vague claims with nothing behind them ("significantly improved performance" — improved it how, from what, if you actually know).
-- Sound like a good developer explaining their own work to another developer: some pride, no fluff, no press release.
-
-Prefer one concrete detail over three adjectives — but make it about what the thing *does*, not what it's *made of* (that's the skills array's job, not this text). Both lines below are 100% true — only one is worth reading:
-  Before: "A todo app made with React and Firebase."
-  After:  "A todo app with real-time sync across devices — open it in two tabs and watch changes land instantly, no refresh needed."
+Example:
+  Weak: "Lose signal and it keeps going."
+  Good: "A free shop-management app for small businesses that keeps working when the signal drops. It replaces the paper ledger: track who owes what, raise invoices and send payment reminders."
 
 ## Output format
 
-Return ONE JSON object in the shape below, inside a ${FENCE}json code block so it's easy to copy. You can add a short note above the code block (e.g. links you couldn't reach) — keep it to a line or two, and keep it OUTSIDE the code block.
+Return one JSON object in a ${FENCE}json block, with at most a short note above it.
 
-Do not change "email", "username", or "pic" — copy them through exactly as given below.
-
-For array fields (experience, projects, education, skills): if you include the field at all, include every item, even ones you're leaving unchanged — just copy those through as-is, don't return a partial array. You can leave a whole field out entirely if you have nothing to change on it — I'll keep what's already there.
+- Copy "email", "username" and "pic" exactly.
+- If you include an array field, include every item in it. Leave out any field you aren't changing.
 
 ${FENCE}json
 {
-  "email": "unchanged — copy from CURRENT PROFILE",
-  "username": "unchanged — copy from CURRENT PROFILE",
+  "email": "string",
+  "username": "string",
   "firstname": "string",
   "lastname": "string",
-  "pic": "unchanged — copy from CURRENT PROFILE",
-  "about": "One or two short sentences, first person, sharp and specific — no resume-speak. This sits right under their name as a tagline, not a full bio, so cut anything generic.",
-  "achievements": "HTML string, only these tags allowed: h2, p, strong, em, a (with href), ul/li, blockquote, pre/code — or an empty string",
-  "profiles": {
-    "PLATFORM_KEY": "just the handle on that platform, never the full URL"
-  },
-  "skills": ["string, 1-30 chars each, strongest / most-used first"],
+  "pic": "string",
+  "about": "one or two short first-person sentences",
+  "highlights": [
+    { "label": "short category", "figure": "optional, e.g. Top 10", "title": "required", "description": "one sentence" }
+  ],
+  "profiles": { "platform": "handle only, never a URL" },
+  "skills": ["1-30 characters each"],
   "experience": [
-    {
-      "company": "string",
-      "position": "string",
-      "start": "e.g. Jan 2023",
-      "end": "e.g. Jun 2024 — leave blank for Present",
-      "about": "1-3 sentences, impact first"
-    }
+    { "company": "", "position": "", "start": "Jan 2023", "end": "blank if present", "about": "1-3 sentences, impact first" }
   ],
   "projects": [
-    {
-      "name": "string",
-      "code_url": "required — a real, valid URL",
-      "live_url": "optional — a real, valid URL",
-      "category": "optional — a short label like \"Client Work\" or \"Independent\" only if it's genuinely clear which; leave blank if you can't tell",
-      "skills": ["subset of the top-level skills array that this project actually uses"],
-      "about": "required — 2-4 sentences, the hook first. What it does, who it's for, what problem it solves — never what it's built with (no framework/library/tool names; that belongs in the skills array below, not here)"
-    }
+    { "name": "", "code_url": "required URL", "live_url": "optional URL", "category": "e.g. Client Work or Independent; blank if unclear", "skills": ["subset of top-level skills"], "about": "as described in step 3" }
   ],
   "education": [
-    {
-      "institution": "string",
-      "degree": "string",
-      "specialization": "string, optional",
-      "score": "string, optional — e.g. 8.5 CGPA or 3.8 GPA",
-      "start": "e.g. Aug 2020",
-      "end": "e.g. Jun 2024 — leave blank for Present"
-    }
+    { "institution": "", "degree": "", "specialization": "", "score": "", "start": "", "end": "" }
   ]
 }
 ${FENCE}
 
-Valid keys for "profiles" — use only these, and only for platforms I actually gave you a link or handle for: ${profileKeys}.
+Valid "profiles" keys, only for platforms I gave a link or handle for: ${profileKeys}.
 
 ## CURRENT PROFILE
 
@@ -111,7 +93,7 @@ ${FENCE}
 
 ## MY LINKS & EXTRA INFO
 
-<Paste your LinkedIn, GitHub, coding-profile links (LeetCode, Codeforces, etc.), a resume, a personal site, or anything else you want considered below. The more you give me, the better this works. Skip anything you don't have.>
+<paste links, resume and notes here: projects to add or remove, and the repo link for each new project>
 `;
 }
 
@@ -242,7 +224,14 @@ export function normalizeAiResult(raw, currentValues, realEmail) {
     firstname: toStr(r.firstname, currentValues.firstname),
     lastname: toStr(r.lastname, currentValues.lastname),
     about: toStr(r.about, currentValues.about),
-    achievements: toStr(r.achievements, currentValues.achievements),
+    highlights: Array.isArray(r.highlights)
+      ? r.highlights.slice(0, 9).map((h) => ({
+          label: toStr(h?.label),
+          figure: toStr(h?.figure),
+          title: toStr(h?.title),
+          description: toStr(h?.description),
+        }))
+      : currentValues.highlights,
     profiles: r.profiles
       ? normalizeProfiles(r.profiles)
       : currentValues.profiles,
@@ -251,7 +240,10 @@ export function normalizeAiResult(raw, currentValues, realEmail) {
       ? normalizeExperience(r.experience)
       : currentValues.experience,
     projects: r.projects
-      ? normalizeProjects(r.projects)
+      ? normalizeProjects(r.projects).map((p) => ({
+          ...p,
+          image: currentValues.projects.find((c) => c.name === p.name || c.code_url === p.code_url)?.image || "",
+        }))
       : currentValues.projects,
     education: r.education
       ? normalizeEducation(r.education)

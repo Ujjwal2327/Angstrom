@@ -214,6 +214,10 @@ export const colors = [
 ];
 
 export const themes = {
+  angstrom: {
+    background: "bg-gradient-to-br from-[#ecd9ae] via-[#b88a3e] to-[#4a3519]",
+    color: colors[1],
+  },
   bitmap: {
     background: "bg-gradient-to-br from-gray-200 to-gray-500",
     color: colors[1],

@@ -21,7 +21,7 @@ export default function PaddingSelect() {
         Padding
       </label>
       <Select value={padding} onValueChange={handleChange}>
-        <SelectTrigger className="w-20">{padding}</SelectTrigger>
+        <SelectTrigger aria-label="Padding" className="w-20">{padding}</SelectTrigger>
         <SelectContent>
           {paddings.map((pad) => (
             <SelectItem key={pad} value={pad}>

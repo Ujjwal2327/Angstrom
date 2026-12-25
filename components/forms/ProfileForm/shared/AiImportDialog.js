@@ -74,7 +74,7 @@ export default function AiImportDialog({ user, onApply }) {
         <Button
           type="button"
           variant="secondary"
-          className="rounded-none gap-2"
+          className="gap-2"
           aria-label="Import and optimize profile with AI"
         >
           <Sparkles size={15} />
@@ -82,7 +82,7 @@ export default function AiImportDialog({ user, onApply }) {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-none">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Import &amp; optimize with AI</DialogTitle>
           <DialogDescription>
@@ -100,7 +100,7 @@ export default function AiImportDialog({ user, onApply }) {
                 type="button"
                 size="sm"
                 variant="outline"
-                className="rounded-none gap-1.5"
+                className="gap-1.5"
                 onClick={handleCopy}
                 aria-label="copy AI import prompt"
               >
@@ -112,7 +112,7 @@ export default function AiImportDialog({ user, onApply }) {
               readOnly
               value={prompt}
               onFocus={(e) => e.target.select()}
-              className="h-40 font-mono text-xs rounded-none resize-none"
+              className="h-40 font-mono text-xs resize-none"
             />
           </div>
 
@@ -127,7 +127,7 @@ export default function AiImportDialog({ user, onApply }) {
                 if (error) setError("");
               }}
               placeholder="Paste the AI's full reply here, including the json code block…"
-              className="h-40 font-mono text-xs rounded-none resize-none"
+              className="h-40 font-mono text-xs resize-none"
             />
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
@@ -137,14 +137,14 @@ export default function AiImportDialog({ user, onApply }) {
           <Button
             type="button"
             variant="secondary"
-            className="flex-1 rounded-none"
+            className="flex-1"
             onClick={() => setOpen(false)}
           >
             Cancel
           </Button>
           <Button
             type="button"
-            className="flex-1 rounded-none"
+            className="flex-1"
             onClick={handleApply}
             disabled={!pasted.trim()}
             aria-label="apply AI result to form"

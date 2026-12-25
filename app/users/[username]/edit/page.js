@@ -4,6 +4,8 @@ import { getUserByEmail } from "@/action/user";
 import { auth } from "@/auth";
 import ProfileForm from "@/components/forms/ProfileForm/ProfileForm";
 import Link from "next/link";
+import SectionRail from "@/components/forms/ProfileForm/shared/SectionRail";
+import { attachProjectPreviews } from "@/lib/projectPreview";
 import { redirect } from "next/navigation";
 
 export async function generateMetadata({ params }) {
@@ -41,30 +43,27 @@ export default async function UserEditPage({ params }) {
     // left/right/bottom, but leaves the top padding untouched so content
     // starts exactly where the navbar ends.
     <div className="-mx-10 -mb-10">
-      {/* `top-14` (not `top-0`) so that once this scrolls and starts
-          sticking, it sticks *below* the fixed navbar instead of behind it
-          — same pattern DotNav already uses for its mobile sticky bar. */}
-      <div className="sticky top-14 z-30 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="font-mono text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">
-              editing
-            </div>
-            <div className="font-mono text-sm text-primary truncate">
-              @{user.username}
-            </div>
-          </div>
-          <Link
-            href={`/users/${user.username}`}
-            className="flex-shrink-0 font-mono text-xs text-muted-foreground hover:text-primary transition-colors border-b border-border hover:border-primary pb-1"
-          >
-            view live portfolio ↗
-          </Link>
-        </div>
-      </div>
+      <header className="mx-auto max-w-[1200px] px-5 pt-6 pb-10 text-center sm:px-8">
+        <span className="diamond" />
+        <h1 className="mt-5 text-4xl sm:text-6xl">Edit your portfolio</h1>
+        <Link href={`/users/${user.username}`} className="mt-5 inline-block border-b border-bronze pb-1 text-bronze-text">
+          View @{user.username} live
+        </Link>
+      </header>
 
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 pb-24">
-        <ProfileForm user={user} />
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 pb-24 sm:px-8 lg:grid-cols-[11rem_1fr]">
+        <SectionRail />
+        <div className="min-w-0">
+          <ProfileForm
+            user={user}
+            previews={Object.fromEntries(
+              (await attachProjectPreviews(user.projects ?? [])).map((p) => [
+                `${p.code_url}|${p.live_url}`,
+                p.preview.urls.filter((u) => u !== p.image),
+              ]),
+            )}
+          />
+        </div>
       </div>
     </div>
   );

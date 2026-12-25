@@ -21,7 +21,7 @@ export default function FontSelect() {
         value={fontStyle}
         onValueChange={(fontStyle) => setEffectiveSettings({ fontStyle })}
       >
-        <SelectTrigger className="w-40">
+        <SelectTrigger aria-label="Font" className="w-40">
           <SelectValue placeholder="Select Font" />
         </SelectTrigger>
         <SelectContent className="max-h-[500px]">

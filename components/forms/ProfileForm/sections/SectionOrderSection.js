@@ -16,21 +16,18 @@ import { sectionMeta } from "@/constants";
 function SectionRow({ sectionId }) {
   const { attributes, listeners, setNodeRef, style } =
     useSortableItem(sectionId);
-  const { was, label } = sectionMeta[sectionId];
+  const { label } = sectionMeta[sectionId];
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center justify-between gap-4 border border-border/70 bg-card hover:border-primary/30 transition-colors duration-200 px-4 py-3 mb-2 cursor-grab active:cursor-grabbing touch-none"
+      className="flex items-center justify-between gap-4 border-b border-border py-4 cursor-grab active:cursor-grabbing touch-none"
       {...attributes}
       {...listeners}
     >
-      <div className="font-mono text-sm">
-        <span className="line-through text-muted-foreground/35 mr-2">
-          {was}
-        </span>
-        <span className="text-foreground">{label}</span>
+      <div className="text-base">
+        <span className="capitalize text-foreground">{label}</span>
       </div>
       <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" />
     </div>
@@ -55,7 +52,7 @@ export default function SectionOrderSection({ order, setValue }) {
           <SectionRow key={sectionId} sectionId={sectionId} />
         ))}
       </SortableList>
-      <p className="text-xs text-muted-foreground/60 mt-3">
+      <p className="text-xs text-muted-foreground mt-3">
         A section only actually shows up on your live profile once it has
         something in it — reordering an empty one is safe, it just won&apos;t
         appear until you fill it in.

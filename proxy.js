@@ -19,7 +19,7 @@ import { getUserByEmail } from "@/action/user";
 export default async function proxy(request) {
   const { pathname } = request.nextUrl;
 
-  const protectedRoutes = [/^\/users\/[^/]+\/edit$/, /^\/intervue(\/.*)?$/];
+  const protectedRoutes = [/^\/users\/[^/]+\/edit$/];
   const isProtectedRoute = protectedRoutes.some((p) => p.test(pathname));
 
   const session = await auth();

@@ -26,6 +26,17 @@ export const formSchema = z.object({
     .transform((val) => {
       return val === "<p></p>" || val === "<h2></h2>" ? "" : val;
     }),
+  highlights: z
+    .array(
+      z.object({
+        label: z.string().trim().max(60).optional(),
+        figure: z.string().trim().max(20).optional(),
+        title: z.string().trim().min(1, "Title is required").max(80),
+        description: z.string().trim().max(300).optional(),
+      }),
+    )
+    .max(9, "Up to 9 highlights")
+    .default([]),
   // Which order the 5 public sections render in — see
   // sections/SectionOrderSection.js. Must be exactly one of each known id;
   // action/user.js re-checks this server-side too, since this schema only

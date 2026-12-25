@@ -1,18 +1,12 @@
-import * as React from "react"
+import { cn } from "@/lib/utils";
 
-import { cn } from "@/lib/utils"
-
-const Textarea = React.forwardRef(({ className, ...props }, ref) => {
+function Textarea({ className, ...props }) {
   return (
-    (<textarea
-      className={cn(
-        "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-        className
-      )}
-      ref={ref}
-      {...props} />)
+    <textarea
+      className={cn("min-h-20 py-2.5 leading-relaxed w-full min-w-0 border-0 border-b border-input bg-transparent px-0 text-base text-foreground transition-colors duration-300 ease-silk placeholder:text-muted-foreground focus-visible:border-bronze focus-visible:outline-none focus-visible:shadow-[0_1px_0_0_var(--bronze)] disabled:cursor-not-allowed disabled:opacity-55 aria-[invalid=true]:border-destructive", className)}
+      {...props}
+    />
   );
-})
-Textarea.displayName = "Textarea"
+}
 
-export { Textarea }
+export { Textarea };

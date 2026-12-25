@@ -10,8 +10,7 @@
 // empty store, it loads /api/user itself.
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
+import { usePathname, useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
   Dialog,
@@ -26,12 +25,9 @@ import {
   Home,
   LogIn,
   LogOut,
-  Monitor,
-  Moon,
   Pencil,
   Search,
   SquareDashedBottomCode,
-  Sun,
   UserCircle,
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
@@ -56,7 +52,7 @@ const TOOL_KEYWORDS = {
   "/markdown-editor": ["readme", "md", "mermaid"],
 };
 
-function Item({ icon: Icon, label, hint, keywords, onSelect }) {
+function Item({ icon: Icon, label, hint, keywords, onSelect, current }) {
   return (
     <Command.Item
       value={label}
@@ -66,14 +62,24 @@ function Item({ icon: Icon, label, hint, keywords, onSelect }) {
     >
       <Icon size={16} className="cmdk-icon" />
       <span className="cmdk-label">{label}</span>
-      {hint ? <span className="cmdk-hint">{hint}</span> : null}
+      {current ? (
+        <span className="ml-auto rounded-lg bg-sand px-2.5 py-0.5 text-xs text-foreground">current</span>
+      ) : hint ? (
+        <span className="cmdk-hint">{hint}</span>
+      ) : null}
     </Command.Item>
   );
 }
 
+// Each typed word must start a word, so "po" finds "portfolio" and not "auto".
+function matchWords(value, search, keywords = []) {
+  const words = [value, ...keywords].join(" ").toLowerCase().split(/[^a-z0-9]+/);
+  return search.toLowerCase().split(/\s+/).every((term) => words.some((w) => w.startsWith(term))) ? 1 : 0;
+}
+
 export default function CommandPalette({ signedIn }) {
   const router = useRouter();
-  const { setTheme } = useTheme();
+  const pathname = usePathname();
   const { user, setUser } = useStore();
   const [open, setOpen] = useState(false);
   const [shortcut, setShortcut] = useState("");
@@ -136,7 +142,7 @@ export default function CommandPalette({ signedIn }) {
         <Search size={14} />
         <span className="hidden lg:inline">Search</span>
         {shortcut && (
-          <kbd className="hidden md:inline font-mono text-[0.65rem] text-muted-foreground/70 border border-border/60 px-1.5 py-0.5">
+          <kbd className="hidden md:inline text-[0.65rem] text-muted-foreground border border-border/60 px-1.5 py-0.5">
             {shortcut}
           </kbd>
         )}
@@ -149,7 +155,7 @@ export default function CommandPalette({ signedIn }) {
             Search pages and actions, then press Enter to run one.
           </DialogDescription>
 
-          <Command loop className="cmdk-root">
+          <Command loop filter={matchWords} className="cmdk-root">
             <div className="cmdk-input-row">
               <Search size={16} className="cmdk-icon" />
               <Command.Input
@@ -168,6 +174,7 @@ export default function CommandPalette({ signedIn }) {
                 <Item
                   icon={Home}
                   label="Home"
+                  current={pathname === "/"}
                   hint="/"
                   keywords={["start", "landing"]}
                   onSelect={go("/")}
@@ -177,6 +184,7 @@ export default function CommandPalette({ signedIn }) {
                     key={tool.path}
                     icon={TOOL_ICONS[tool.path] || FileText}
                     label={tool.name}
+                    current={pathname === tool.path}
                     hint={tool.path}
                     keywords={TOOL_KEYWORDS[tool.path]}
                     onSelect={go(tool.path)}
@@ -190,12 +198,14 @@ export default function CommandPalette({ signedIn }) {
                     <Item
                       icon={UserCircle}
                       label="My profile"
+                      current={pathname === `/users/${username}`}
                       keywords={["portfolio", username]}
                       onSelect={go(`/users/${username}`)}
                     />
                     <Item
                       icon={Pencil}
                       label="Edit portfolio"
+                      current={pathname === `/users/${username}/edit`}
                       keywords={["update", "profile", "email", "username"]}
                       onSelect={go(`/users/${username}/edit`)}
                     />
@@ -216,27 +226,6 @@ export default function CommandPalette({ signedIn }) {
                     onSelect={go("/sign-in")}
                   />
                 )}
-              </Command.Group>
-
-              <Command.Group heading="Appearance">
-                <Item
-                  icon={Sun}
-                  label="Theme: Light"
-                  keywords={["appearance"]}
-                  onSelect={run(() => setTheme("light"))}
-                />
-                <Item
-                  icon={Moon}
-                  label="Theme: Dark"
-                  keywords={["appearance"]}
-                  onSelect={run(() => setTheme("dark"))}
-                />
-                <Item
-                  icon={Monitor}
-                  label="Theme: System"
-                  keywords={["appearance", "auto"]}
-                  onSelect={run(() => setTheme("system"))}
-                />
               </Command.Group>
 
               <Command.Group heading="Project">

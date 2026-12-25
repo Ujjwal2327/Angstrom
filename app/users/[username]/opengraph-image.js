@@ -28,11 +28,11 @@ export const contentType = "image/png";
 // Profiles change; refresh the card at most once an hour.
 export const revalidate = 3600;
 
-const BG = "#070d10";
-const FG = "#f2f7f8";
-const MUTED = "#9fb0b7";
-const ACCENT = "#22d3ee";
-const LINE = "#24383f";
+const BG = "#f8f2e6";
+const FG = "#24211e";
+const MUTED = "#64513a";
+const ACCENT = "#8a5f1c";
+const LINE = "#dccca6";
 
 const PAD_X = 72;
 const PAD_Y = 56;
@@ -43,21 +43,8 @@ const CONTENT_WIDTH = size.width - PAD_X * 2;
 // as .woff.
 const FONT_CDN = "https://cdn.jsdelivr.net/npm/@fontsource";
 const FONT_FILES = [
-  {
-    name: "Inter",
-    weight: 400,
-    path: "inter@5/files/inter-latin-400-normal.woff",
-  },
-  {
-    name: "Inter",
-    weight: 800,
-    path: "inter@5/files/inter-latin-800-normal.woff",
-  },
-  {
-    name: "JetBrains Mono",
-    weight: 500,
-    path: "jetbrains-mono@5/files/jetbrains-mono-latin-500-normal.woff",
-  },
+  { name: "Jost", weight: 400, path: "jost@5/files/jost-latin-400-normal.woff" },
+  { name: "Philosopher", weight: 700, path: "philosopher@5/files/philosopher-latin-700-normal.woff" },
 ];
 
 let fontsPromise;
@@ -126,17 +113,6 @@ function fitSkills(skills, budget = CONTENT_WIDTH) {
   return { fitted, hidden: skills.length - fitted.length };
 }
 
-// A sine wave across the full width: the "Å" (wavelength) motif.
-function wavePath(width, height, cycles, amplitude) {
-  const mid = height / 2;
-  const points = [];
-  for (let x = 0; x <= width; x += 6) {
-    const y = mid + amplitude * Math.sin((x / width) * Math.PI * 2 * cycles);
-    points.push(`${x === 0 ? "M" : "L"}${x} ${y.toFixed(2)}`);
-  }
-  return points.join(" ");
-}
-
 const frame = {
   position: "relative",
   width: "100%",
@@ -147,15 +123,9 @@ const frame = {
   padding: `${PAD_Y}px ${PAD_X}px`,
   overflow: "hidden",
   backgroundColor: BG,
-  backgroundImage: [
-    "radial-gradient(circle at 100% 0%, rgba(34,211,238,0.26) 0%, rgba(34,211,238,0) 52%)",
-    "radial-gradient(circle at 0% 100%, rgba(99,102,241,0.16) 0%, rgba(99,102,241,0) 48%)",
-    "linear-gradient(rgba(255,255,255,0.035) 1px, rgba(255,255,255,0) 1px)",
-    "linear-gradient(90deg, rgba(255,255,255,0.035) 1px, rgba(255,255,255,0) 1px)",
-  ].join(", "),
-  backgroundSize: "100% 100%, 100% 100%, 48px 48px, 48px 48px",
+  backgroundImage: "radial-gradient(circle at 100% 0%, rgba(184,138,62,0.28) 0%, rgba(184,138,62,0) 55%)",
   color: FG,
-  fontFamily: "Inter",
+  fontFamily: "Jost",
 };
 
 function BrandMark() {
@@ -168,10 +138,11 @@ function BrandMark() {
           justifyContent: "center",
           width: 44,
           height: 44,
-          border: `2px solid ${ACCENT}`,
-          color: ACCENT,
+          backgroundColor: "#1f1c19",
+          borderRadius: 10,
+          color: "#f1ebdd",
           fontSize: 28,
-          fontWeight: 800,
+          fontWeight: 700,
         }}
       >
         Å
@@ -181,7 +152,8 @@ function BrandMark() {
           display: "flex",
           marginLeft: 14,
           fontSize: 30,
-          fontWeight: 800,
+          fontFamily: "Philosopher",
+          fontWeight: 700,
           letterSpacing: -0.5,
         }}
       >
@@ -198,7 +170,7 @@ function GenericCard() {
         style={{
           display: "flex",
           fontSize: 168,
-          fontWeight: 800,
+          fontWeight: 700,
           color: ACCENT,
           letterSpacing: -6,
         }}
@@ -249,10 +221,10 @@ export default async function Image({ params }) {
     padding: "0 18px",
     marginRight: CHIP_GAP,
     border: `1px solid ${LINE}`,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: "rgba(255,252,245,0.8)",
     color: MUTED,
-    fontFamily: "JetBrains Mono",
-    fontWeight: 500,
+    fontFamily: "Jost",
+    fontWeight: 400,
     fontSize: 22,
     whiteSpace: "nowrap",
   };
@@ -267,9 +239,10 @@ export default async function Image({ params }) {
           bottom: -170,
           display: "flex",
           fontSize: 760,
-          fontWeight: 800,
+          fontFamily: "Philosopher",
+          fontWeight: 700,
           lineHeight: 1,
-          color: "rgba(34,211,238,0.07)",
+          color: "rgba(184,138,62,0.07)",
         }}
       >
         {initial}
@@ -290,10 +263,10 @@ export default async function Image({ params }) {
             padding: "8px 18px",
             border: `1px solid ${LINE}`,
             borderRadius: 999,
-            backgroundColor: "rgba(7,13,16,0.6)",
+            backgroundColor: "rgba(255,252,245,0.8)",
             color: MUTED,
-            fontFamily: "JetBrains Mono",
-            fontWeight: 500,
+            fontFamily: "Jost",
+            fontWeight: 400,
             fontSize: 22,
             whiteSpace: "nowrap",
           }}
@@ -309,8 +282,8 @@ export default async function Image({ params }) {
             display: "flex",
             marginBottom: 18,
             color: ACCENT,
-            fontFamily: "JetBrains Mono",
-            fontWeight: 500,
+            fontFamily: "Jost",
+            fontWeight: 400,
             fontSize: 30,
           }}
         >
@@ -321,9 +294,10 @@ export default async function Image({ params }) {
             display: "flex",
             flexDirection: "column",
             fontSize: nameSize,
-            fontWeight: 800,
+            fontFamily: "Philosopher",
+            fontWeight: 700,
             lineHeight: 0.98,
-            letterSpacing: -4,
+            letterSpacing: -1,
           }}
         >
           <div style={{ display: "flex", color: FG }}>{first}</div>
@@ -360,7 +334,7 @@ export default async function Image({ params }) {
               style={{
                 ...chip,
                 color: ACCENT,
-                borderColor: "rgba(34,211,238,0.4)",
+                borderColor: "rgba(184,138,62,0.4)",
               }}
             >
               {`+${hidden}`}
@@ -369,20 +343,7 @@ export default async function Image({ params }) {
         </div>
       </div>
 
-      {/* Wavelength line, full bleed along the very bottom */}
-      <svg
-        width={size.width}
-        height={28}
-        viewBox={`0 0 ${size.width} 28`}
-        style={{ position: "absolute", left: 0, bottom: 0 }}
-      >
-        <path
-          d={wavePath(size.width, 28, 10, 7)}
-          fill="none"
-          stroke="rgba(34,211,238,0.55)"
-          strokeWidth={2}
-        />
-      </svg>
+      <div style={{ display: "flex", position: "absolute", left: 0, bottom: 0, width: size.width, height: 10, backgroundColor: "#b88a3e" }} />
     </div>,
     options,
   );

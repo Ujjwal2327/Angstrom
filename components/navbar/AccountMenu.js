@@ -27,7 +27,7 @@ import { default_user_pic } from "@/constants.js";
 import { extractFirstLetters, resolveUrl } from "@/utils";
 
 const buttonBase =
-  "hidden lg:inline-flex items-center gap-2 h-8 px-3 text-xs font-mono transition-colors duration-150";
+  "hidden lg:inline-flex items-center gap-2 h-8 px-3 text-xs transition-colors duration-150";
 
 export default function AccountMenu({ state, username, pic, name }) {
   if (state === "signed-out") {
@@ -82,7 +82,7 @@ export default function AccountMenu({ state, username, pic, name }) {
         <DropdownMenuContent align="end" className="w-56">
           <div className="px-2 py-2">
             <p className="text-sm font-medium truncate">{displayName}</p>
-            <p className="font-mono text-[0.7rem] text-muted-foreground truncate">
+            <p className="text-[0.7rem] text-muted-foreground truncate">
               @{username}
             </p>
           </div>

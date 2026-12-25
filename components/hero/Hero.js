@@ -1,235 +1,91 @@
-import { auth } from "@/auth";
-import { Spotlight } from "@/components/ui/Spotlight";
-import { MagicButton } from "@/components/ui/MagicButton";
-import { FaGoogle } from "react-icons/fa";
-import { getUserByEmail } from "@/action/user";
-import {
-  Send,
-  BookOpen,
-  SquareDashedBottomCode,
-  Braces,
-  FileText,
-  ArrowRight,
-  UserCircle,
-} from "lucide-react";
-import { Suspense } from "react";
 import Link from "next/link";
+import { auth } from "@/auth";
+import { getUserByEmail, getUserByUsername } from "@/action/user";
+import { MagicButton } from "@/components/ui/MagicButton";
+import { buttonVariants } from "@/components/ui/button";
+import ClaimName from "./ClaimName";
+import "@/app/landing.css";
 
-// Tool definitions — single source of truth for the feature cards
 const tools = [
-  {
-    name: "Code Snapshot",
-    path: "/code-snapshot",
-    icon: SquareDashedBottomCode,
-    description:
-      "Beautiful screenshots of your code. 20+ themes, custom fonts, PNG & SVG export.",
-    accent: "from-cyan-500/10 via-transparent to-transparent",
-    iconColor: "text-cyan-400",
-    border: "hover:border-cyan-500/30",
-  },
-  {
-    name: "Code Differ",
-    path: "/code-differ",
-    icon: BookOpen,
-    description:
-      "Side-by-side diff viewer with full Monaco editor. 70+ languages supported.",
-    accent: "from-blue-500/10 via-transparent to-transparent",
-    iconColor: "text-blue-400",
-    border: "hover:border-blue-500/30",
-  },
-  {
-    name: "JSON Slicer",
-    path: "/json-slicer",
-    icon: Braces,
-    description:
-      "Visually select, filter and extract fields from any JSON structure.",
-    accent: "from-violet-500/10 via-transparent to-transparent",
-    iconColor: "text-violet-400",
-    border: "hover:border-violet-500/30",
-  },
-  {
-    name: "Markdown Editor",
-    path: "/markdown-editor",
-    icon: FileText,
-    description:
-      "Live markdown editor with GitHub README generator and Mermaid diagram support.",
-    accent: "from-emerald-500/10 via-transparent to-transparent",
-    iconColor: "text-emerald-400",
-    border: "hover:border-emerald-500/30",
-  },
+  ["Code Differ", "/code-differ", "Compare two versions side by side in a full editor."],
+  ["Code Snapshot", "/code-snapshot", "Turn code into a clean image or a shareable link."],
+  ["JSON Slicer", "/json-slicer", "Pick the fields you need and copy only those."],
+  ["Markdown Editor", "/markdown-editor", "Write with live preview and generate your GitHub README."],
 ];
 
-export default function Hero() {
-  // Profile the "See an example" link opens. Hidden when the variable is unset.
-  const exampleUsername = process.env.MY_USERNAME;
+export default async function Hero() {
+  const session = await auth();
+  const signedIn = Boolean(session?.user?.email);
+  const [me, example] = await Promise.all([
+    getUserByEmail(session?.user?.email),
+    getUserByUsername(process.env.MY_USERNAME),
+  ]);
+  const mine = me?.username ? `/users/${me.username}` : null;
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col items-center justify-center bg-background overflow-hidden">
-      {/* Background grid */}
-      <div className="absolute inset-0 bg-grid-large-white/[0.03] pointer-events-none" />
-
-      {/* Radial fade over grid */}
-      <div className="absolute inset-0 pointer-events-none [mask-image:radial-gradient(ellipse_at_center,transparent_30%,black_80%)] bg-background" />
-
-      {/* Spotlights */}
-      <Spotlight
-        className="-top-40 -left-10 md:-left-32 md:-top-96"
-        fill="cyan"
-      />
-      <Spotlight
-        className="absolute left-32 -top-20 hidden sm:block"
-        fill="purple"
-      />
-      <Spotlight
-        className="absolute left-80 -top-28 h-[80vh] w-[50vw] hidden sm:block"
-        fill="blue"
-      />
-
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center gap-8 px-5 pt-24 pb-32 text-center max-w-5xl w-full mx-auto">
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary font-mono text-xs uppercase tracking-widest animate-fade-in">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-          Developer Toolbox & Portfolio Builder
-        </div>
-
-        {/* Heading */}
-        <div className="animate-fade-up" style={{ animationDelay: "80ms" }}>
-          <h1 className="text-[clamp(3.5rem,12vw,8rem)] font-black tracking-tighter leading-[1.1] pb-[0.12em] gradient-text">
-            Angstrom
-          </h1>
-          <p className="mt-4 text-lg sm:text-xl text-muted-foreground max-w-xl mx-auto text-wrap-balance leading-relaxed">
-            Code tools and a portfolio builder crafted for developers who care
-            about the details.
-          </p>
-        </div>
-
-        {/* CTA — auth-dependent, wrapped in Suspense */}
-        <div className="animate-fade-up" style={{ animationDelay: "160ms" }}>
-          <Suspense
-            fallback={
-              <div className="h-12 w-48 rounded-full bg-muted/30 animate-pulse" />
-            }
-          >
-            <HeroCta />
-          </Suspense>
-        </div>
-
-        {/* Tool feature cards */}
-        <div
-          className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 animate-fade-up"
-          style={{ animationDelay: "240ms" }}
-        >
-          {tools.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <Link
-                key={tool.path}
-                href={tool.path}
-                className={`group relative flex items-start gap-4 p-5 border border-border ${tool.border} bg-card/50 backdrop-blur-sm rounded-xl text-left transition-all duration-300 hover:bg-card hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20`}
-              >
-                {/* Gradient glow on hover */}
-                <div
-                  className={`absolute inset-0 rounded-xl bg-gradient-to-br ${tool.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none`}
-                />
-
-                <div
-                  className={`flex-shrink-0 mt-0.5 ${tool.iconColor} transition-transform duration-300 group-hover:scale-110`}
-                >
-                  <Icon size={22} strokeWidth={1.5} />
-                </div>
-
-                <div className="relative min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-semibold text-sm text-foreground">
-                      {tool.name}
-                    </span>
-                    <ArrowRight
-                      size={12}
-                      className="text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {tool.description}
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-
-          {/* The tools above are the hook; this is the product. Full width.
-              Not a link itself (it holds one), so the sign-in / "Your
-              Portfolio" button above stays the main call to action. */}
-          <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 border border-primary/30 bg-primary/5 backdrop-blur-sm rounded-xl text-left">
-            <div className="flex items-start gap-4 min-w-0">
-              <UserCircle
-                size={22}
-                strokeWidth={1.5}
-                className="flex-shrink-0 mt-0.5 text-primary"
-              />
-              <div className="min-w-0">
-                <span className="font-semibold text-sm text-foreground">
-                  Portfolio Builder
-                </span>
-                <p className="text-xs text-muted-foreground leading-relaxed mt-1">
-                  A public page for your work. Put your sections in any order,
-                  show projects with live previews, and let an AI help fill it
-                  in from your links.
-                </p>
-              </div>
-            </div>
-            {exampleUsername && (
-              <Link
-                href={`/users/${exampleUsername}`}
-                className="group inline-flex items-center gap-2 flex-shrink-0 font-mono text-xs text-primary hover:underline underline-offset-4"
-              >
-                See an example
-                <ArrowRight
-                  size={12}
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Footer hint */}
-        <p
-          className="text-xs text-muted-foreground/50 font-mono animate-fade-in"
-          style={{ animationDelay: "400ms" }}
-        >
-          No credit card. No install. Works in your browser.
+    <div data-landing>
+      <section className="px-5 pt-32 text-center sm:pt-40">
+        <h1 className="text-5xl leading-[1.05] tracking-tight sm:text-7xl lg:text-[7rem]">
+          A portfolio as considered
+          <br />
+          <em className="text-bronze">as your code.</em>
+        </h1>
+        <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-[1.375rem]">
+          Connect your repos and links, and publish a page that presents your work
+          the way it deserves. Four developer tools included.
         </p>
-      </div>
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <MagicButton
+            title={mine ? "Your portfolio" : "Create your portfolio"}
+            href={mine ?? (signedIn ? "/register" : "/sign-in")}
+            position="right"
+          />
+          {example && !signedIn && (
+            <Link href={`/users/${example.username}`} className={buttonVariants({ variant: "secondary", size: "lg" })}>
+              See an example
+            </Link>
+          )}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1200px] px-5 pt-36">
+        <div className="mb-14 text-center">
+          <span className="diamond" />
+          <h2 className="mt-5 text-4xl sm:text-6xl">Four tools, one place</h2>
+          <p className="mt-4 text-lg text-muted-foreground">Free with every account.</p>
+        </div>
+        <div className="grid divide-y divide-border border-y border-border sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          {tools.map(([name, href, text]) => (
+            <div key={href} className="flex flex-col items-start px-2 py-10 sm:px-8">
+              <h3 className="text-3xl">{name}</h3>
+              <p className="mt-3 flex-1 leading-relaxed text-muted-foreground">{text}</p>
+              <Link href={href} aria-label={`Open ${name}`} className="mt-6 border-b border-bronze pb-1 font-normal text-bronze-text">
+                Open
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="landing-band mt-36 px-5 pt-32 pb-10 text-center">
+        <h2 className="text-5xl sm:text-7xl lg:text-[7rem]">
+          {mine ? "Your page is live." : "Claim your name."}
+        </h2>
+        <p className="mt-6 text-xl text-[#a9a18c]">
+          Your portfolio lives at a link you can put on a resume.
+        </p>
+        {mine ? (
+          <Link href={`${mine}/edit`} className="mt-11 inline-block rounded-lg bg-[#f1ebdd] px-8 py-4 font-normal text-[#1f1c19]">
+            Edit your portfolio
+          </Link>
+        ) : (
+          <ClaimName signedIn={signedIn} />
+        )}
+        <div className="mx-auto mt-28 flex max-w-[1200px] justify-between border-t border-[#f1ebdd]/15 pt-7 text-sm text-[#a9a18c]">
+          <span>Built with Angstrom</span>
+          {!signedIn && <Link href="/sign-in">Sign in with Google</Link>}
+        </div>
+      </section>
     </div>
   );
-}
-
-async function HeroCta() {
-  const session = await auth();
-  const user = await getUserByEmail(session?.user?.email);
-
-  if (!session?.user?.email) {
-    return (
-      <MagicButton
-        title="Sign in with Google"
-        href="/sign-in"
-        icon={<FaGoogle className="text-sm" />}
-        position="right"
-      />
-    );
-  }
-
-  if (user?.username) {
-    return (
-      <MagicButton
-        title="Your Portfolio"
-        href={`/users/${user.username}`}
-        icon={<Send size={16} />}
-        position="right"
-      />
-    );
-  }
-
-  return null;
 }

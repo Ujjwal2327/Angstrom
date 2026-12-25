@@ -6,15 +6,13 @@ export default function EducationSection({ id, index, education, noBorder }) {
     <SectionShell
       id={id}
       index={index}
-      title="degree"
-      was="education"
-      noBorder={noBorder}
+      title="Education"
     >
-      <div className="min-w-0 space-y-0">
+      <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
         {education.map((item) => (
           <div
             key={item.id}
-            className="group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-6 py-7 border-t border-border last:border-b min-w-0 transition-colors duration-200 hover:bg-primary/[0.03] -mx-5 sm:-mx-8 px-5 sm:px-8"
+            className="flex min-w-0 flex-col gap-3 border-t border-border pt-7"
           >
             <div className="min-w-0 flex-1">
               {/* Degree + specialization */}
@@ -34,7 +32,7 @@ export default function EducationSection({ id, index, education, noBorder }) {
                   {item.institution}
                 </span>
                 {item.score && (
-                  <span className="font-mono text-xs text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-sm">
+                  <span className="text-xs text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-sm">
                     {item.score}
                   </span>
                 )}
@@ -42,7 +40,7 @@ export default function EducationSection({ id, index, education, noBorder }) {
             </div>
 
             {/* Date range */}
-            <span className="font-mono text-xs text-muted-foreground/70 whitespace-nowrap flex-shrink-0 tabular-nums">
+            <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0 tabular-nums">
               {item.start} — {item.end || "Present"}
             </span>
           </div>

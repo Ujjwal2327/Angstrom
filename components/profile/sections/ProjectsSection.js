@@ -19,9 +19,8 @@ export default async function ProjectsSection({
     <SectionShell
       id={id}
       index={index}
-      title="proof of work"
-      was="projects"
-      noBorder={noBorder}
+      title="Projects"
+      note="Things I have built."
     >
       <ProjectsGrid projects={projectsWithPreviews} />
     </SectionShell>

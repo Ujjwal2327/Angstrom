@@ -12,9 +12,9 @@ export default function GoogleSignIn({ isFull }) {
       }}
     >
       <Button
-        variant="outline"
+        size="lg"
         type="submit"
-        className={`h-11 gap-2.5 font-medium ${isFull ? "w-full" : ""}`}
+        className={`gap-2.5 ${isFull ? "w-full" : ""}`}
         aria-label="Sign in with Google"
       >
         <FaGoogle className="text-sm flex-shrink-0" />

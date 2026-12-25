@@ -1,0 +1,13 @@
+.landing-band {
+  background:
+    radial-gradient(60% 80% at 10% 0%, rgb(201 169 106 / 0.24), transparent 70%),
+    radial-gradient(50% 70% at 100% 100%, rgb(201 169 106 / 0.14), transparent 70%),
+    #1f1c19;
+  color: #f1ebdd;
+}
+
+/* Highlight headings read as big figures on profiles. */
+[data-landing] .rich-text h2 {
+  font-size: 3rem;
+  line-height: 1.1;
+}

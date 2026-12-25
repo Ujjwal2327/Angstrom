@@ -152,7 +152,7 @@ export default function ExperienceSection({
       <Button
         type="button"
         variant="secondary"
-        className="rounded-none mt-2"
+        className="mt-2"
         onClick={() =>
           append({
             order: fields.length,

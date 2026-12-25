@@ -1,37 +1,44 @@
 // components/profile/sections/SkillsSection.js
+import BrandIcon from "@/components/BrandIcon";
 import SectionShell from "@/components/profile/SectionShell";
 
-// Visual weight purely from the user's chosen order — first = largest, most prominent.
-// Four tiers with opacity so the visual mass tapers naturally.
-function weightClassFor(index, total) {
-  const ratio = index / Math.max(total - 1, 1);
-  if (ratio < 0.2)
-    return "text-4xl sm:text-5xl font-black   opacity-100 tracking-tighter";
-  if (ratio < 0.45)
-    return "text-2xl sm:text-3xl font-bold    opacity-85  tracking-tight";
-  if (ratio < 0.72) return "text-xl  sm:text-2xl font-semibold opacity-65";
-  return "text-lg  sm:text-xl  font-medium  opacity-45";
+import { skills as known } from "@/constants";
+
+// Six large tiles fill one row on desktop, two on tablet and three on phones.
+const LARGE = 6;
+
+function Tiles({ items, large }) {
+  return (
+    <ul className="flex flex-wrap justify-center">
+      {items.map((skill, i) => {
+        const big = i < large;
+        return (
+          <li key={skill} className={`-ml-px -mt-px flex flex-col items-center justify-center gap-3 border border-border ${big ? "h-40 w-1/2 sm:w-1/3 lg:w-1/6" : "h-28 w-1/3 sm:w-1/6 lg:w-[12.5%]"}`}>
+            <BrandIcon name={skill} src={known[skill]?.icon} className={big ? "size-12" : "size-8"} />
+            <span className="max-w-full truncate px-2 text-sm">{skill}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
-export default function SkillsSection({ id, index, skills, noBorder }) {
+export default function SkillsSection({ id, index, skills }) {
+  const isTool = (skill) => known[skill]?.category === "tools";
+  const stack = skills.filter((s) => !isTool(s));
+  const tools = skills.filter(isTool);
+
   return (
-    <SectionShell
-      id={id}
-      index={index}
-      title="stack"
-      was="skills"
-      noBorder={noBorder}
-    >
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-3 max-w-4xl">
-        {skills.map((skill, i) => (
-          <span
-            key={skill}
-            className={`relative cursor-default select-none tracking-tight text-foreground transition-colors duration-150 hover:text-primary ${weightClassFor(i, skills.length)}`}
-          >
-            {skill}
-          </span>
-        ))}
-      </div>
+    <SectionShell id={id} index={index} title="Stack" note="What I work with.">
+      {/* Separate grids so the large and small tiles never share a row */}
+      <Tiles items={stack.slice(0, LARGE)} large={LARGE} />
+      <Tiles items={stack.slice(LARGE)} large={0} />
+      {tools.length > 0 && (
+        <>
+          <h3 className="mb-4 mt-10 text-center text-2xl">Tools</h3>
+          <Tiles items={tools} large={0} />
+        </>
+      )}
     </SectionShell>
   );
 }

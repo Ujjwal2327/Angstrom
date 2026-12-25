@@ -35,7 +35,7 @@ export function DeleteDialog({ category, deleteHandler }) {
             <Button
               type="button"
               variant="secondary"
-              className="flex-1 rounded-none"
+              className="flex-1"
             >
               Cancel
             </Button>
@@ -44,7 +44,7 @@ export function DeleteDialog({ category, deleteHandler }) {
             type="button"
             onClick={deleteHandler}
             variant="destructive"
-            className="flex-1 rounded-none"
+            className="flex-1"
             aria-label={`remove ${category.toLowerCase()}`}
           >
             Delete {category}

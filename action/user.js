@@ -20,6 +20,7 @@ const USER_INCLUDE = {
   projects: { orderBy: { order: "asc" } },
   education: { orderBy: { order: "asc" } },
   experience: { orderBy: { order: "asc" } },
+  highlights: { orderBy: { order: "asc" } },
 };
 
 // Guards against anything but a clean permutation of the 5 known section ids
@@ -40,16 +41,6 @@ function normalizeSectionOrder(order) {
 // actually changed, instead of wiping and bulk-recreating all of
 // experience/projects/education on every save (see updateUser for how
 // these get used).
-
-// Order-independent array equality — used for Project.skills, where what
-// matters is which skills are selected, not the order they happened to be
-// toggled on in.
-function sameStringSet(a = [], b = []) {
-  if (a.length !== b.length) return false;
-  const sortedA = [...a].sort();
-  const sortedB = [...b].sort();
-  return sortedA.every((v, i) => v === sortedB[i]);
-}
 
 // Field-level equality per relation, used once two rows are already known
 // to be "the same row" (matched by natural key in diffRelation) to decide
@@ -74,7 +65,8 @@ function isSameProject(existing, incoming) {
     (existing.category || "") === (incoming.category || "") &&
     existing.about === incoming.about &&
     existing.order === incoming.order &&
-    sameStringSet(existing.skills, incoming.skills)
+    JSON.stringify(existing.skills) === JSON.stringify(incoming.skills) &&
+    (existing.image || "") === (incoming.image || "")
   );
 }
 
@@ -260,6 +252,7 @@ export async function createUser(data, throwable = false) {
       projects: [],
       education: [],
       experience: [],
+      highlights: [],
     };
     await updateUserCache(newUser);
     return newUser;
@@ -322,6 +315,15 @@ export async function updateUser(data, throwable = false) {
       isSameEducation,
     );
 
+    // Highlights have no natural key, so replace them only when they differ.
+    const pick = (h) => [h.label || "", h.figure || "", h.title, h.description || ""];
+    const nextHighlights = data.highlights || [];
+    const highlightsChanged =
+      JSON.stringify(user.highlights.map(pick)) !== JSON.stringify(nextHighlights.map(pick));
+    // Removing every highlight also clears the old text, so it does not return.
+    if (user.highlights.length && !nextHighlights.length) data.achievements = "";
+
+
     await invalidateUserCache(user.email, user.username);
     const updatedUser = await prisma.$transaction(
       async (tx) => {
@@ -336,6 +338,13 @@ export async function updateUser(data, throwable = false) {
         await applyRelationDiff(tx.experience, experienceDiff, user.id);
         await applyRelationDiff(tx.project, projectDiff, user.id);
         await applyRelationDiff(tx.education, educationDiff, user.id);
+
+        if (highlightsChanged) {
+          await tx.highlight.deleteMany({ where: { userId: user.id } });
+          await tx.highlight.createMany({
+            data: nextHighlights.map((h, order) => ({ ...h, order, userId: user.id })),
+          });
+        }
 
         return tx.user.update({
           where: { email: data.email },
@@ -361,6 +370,14 @@ export async function updateUser(data, throwable = false) {
       },
       { maxWait: 5000, timeout: 20000 },
     );
+
+    // Drop uploads that nothing points to any more (a day old, so open tabs are safe).
+    const used = [updatedUser.pic, ...updatedUser.projects.map((p) => p.image)]
+      .filter((u) => u?.startsWith("/api/image/"))
+      .map((u) => u.slice("/api/image/".length));
+    await prisma.image
+      .deleteMany({ where: { userId: user.id, id: { notIn: used }, createdAt: { lt: new Date(Date.now() - 86400000) } } })
+      .catch((e) => console.warn("Image cleanup failed:", e.message));
 
     // Update cache and revalidate affected routes
     await updateUserCache(updatedUser, user.username);

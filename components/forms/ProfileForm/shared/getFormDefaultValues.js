@@ -13,6 +13,17 @@ import {
 } from "@/constants";
 import { resolveUrl } from "@/utils";
 
+// Before any highlight is saved, suggest one per heading of the old text.
+export function fromAchievements(html = "") {
+  const text = (s) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  return [...(html || "").matchAll(/<h2>(.*?)<\/h2>(.*?)(?=<h2>|$)/gs)].slice(0, 9).map((m) => ({
+    label: "",
+    figure: "",
+    title: text(m[1]).slice(0, 80),
+    description: text(m[2]).slice(0, 300),
+  }));
+}
+
 export function getFormDefaultValues(user) {
   return {
     username: user.username,
@@ -23,6 +34,14 @@ export function getFormDefaultValues(user) {
     about: user.about || "",
     showEmail: Boolean(user.showEmail),
     achievements: user.achievements || "",
+    highlights: user.highlights?.length
+      ? user.highlights.map((h) => ({
+          label: h.label || "",
+          figure: h.figure || "",
+          title: h.title,
+          description: h.description || "",
+        }))
+      : fromAchievements(user.achievements),
     skills: user.skills || [],
     // Falls back to the default (education last) whenever the saved order
     // doesn't look like a complete permutation of the known sections —
@@ -42,6 +61,7 @@ export function getFormDefaultValues(user) {
         order: p.order,
         name: p.name,
         live_url: p.live_url,
+        image: p.image || "",
         code_url: p.code_url,
         category: p.category || "",
         skills: p.skills || [],

@@ -22,7 +22,7 @@ export default function ThemeSelect() {
         Theme
       </label>
       <Select value={theme} onValueChange={handleChange}>
-        <SelectTrigger className="w-16 p-2 flex justify-around">
+        <SelectTrigger aria-label="Theme" className="w-16 p-2 flex justify-around">
           <div
             className={cn("h-4 w-4 rounded-full", themes[theme]?.background)}
           />

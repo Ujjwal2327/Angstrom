@@ -6,7 +6,7 @@ import Editor from "react-simple-code-editor";
 
 export default function CodeSnapshotEditor({ scale }) {
   const { getEffectiveSettings, setEffectiveSettings } = useStore();
-  const { code, darkMode, fontStyle, language, title, fontSize } =
+  const { theme, code, darkMode, fontStyle, language, title, fontSize } =
     getEffectiveSettings();
 
   const handleTitleChange = (e) => {
@@ -22,7 +22,7 @@ export default function CodeSnapshotEditor({ scale }) {
       className={cn(
         "border-2 rounded-xl shadow-2xl min-w-80",
         darkMode
-          ? "bg-black/80 border-gray-600/40"
+          ? "bg-[#1f1c19]/95 border-white/10"
           : "bg-white/90 border-gray-200/20"
       )}
     >
@@ -35,6 +35,7 @@ export default function CodeSnapshotEditor({ scale }) {
         <div className="flex justify-center w-full">
           <input
             type="text"
+            aria-label="File name"
             value={title}
             onChange={handleTitleChange}
             spellCheck={false}
@@ -48,13 +49,16 @@ export default function CodeSnapshotEditor({ scale }) {
 
       <div
         className={cn(
-          "px-4 pb-4",
+          "px-4 pb-4 text-[#efe8da]",
+          theme === "angstrom" && "snapshot-angstrom",
           darkMode
             ? "brightness-110"
             : "text-gray-800 brightness-50 saturate-200 contrast-200"
         )}
       >
+        <label htmlFor="snapshot-code" className="sr-only">Code</label>
         <Editor
+          textareaId="snapshot-code"
           value={code}
           onValueChange={handleCodeChange}
           highlight={(code) =>

@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Spinner from "@/components/ui/Spinner";
 import { readJson } from "@/lib/readJson";
 import { usernameSchema } from "@/components/forms/ProfileForm/schemas/usernameSchema";
@@ -32,6 +32,14 @@ export default function RegisterForm({ session }) {
     resolver: zodResolver(FormSchema),
     defaultValues: { username: "" },
   });
+
+  // Fill in the name chosen on the landing page.
+  useEffect(() => {
+    try {
+      const name = sessionStorage.getItem("claimedName");
+      if (name) form.setValue("username", name);
+    } catch {}
+  }, [form]);
 
   async function onSubmit(formdata) {
     const { name, email, image: pic } = session?.user ?? {};
@@ -73,7 +81,7 @@ export default function RegisterForm({ session }) {
           name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-muted-foreground">
+              <FormLabel className="text-sm text-muted-foreground">
                 Username
               </FormLabel>
               <FormControl>
@@ -81,7 +89,7 @@ export default function RegisterForm({ session }) {
                   placeholder="yourname"
                   autoComplete="username"
                   autoFocus
-                  className="rounded-none border-border bg-transparent focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary h-11 font-mono"
+                  className="text-xl"
                   {...field}
                 />
               </FormControl>
@@ -93,7 +101,8 @@ export default function RegisterForm({ session }) {
         <Button
           type="submit"
           disabled={loading}
-          className="w-full h-11 font-mono uppercase tracking-wide text-sm rounded-none"
+          size="lg"
+          className="w-full"
           aria-label="Register username"
         >
           {loading ? (
@@ -101,7 +110,7 @@ export default function RegisterForm({ session }) {
               Creating account <Spinner className="size-4" />
             </span>
           ) : (
-            "Claim username →"
+            "Claim username"
           )}
         </Button>
       </form>

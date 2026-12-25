@@ -11,6 +11,7 @@ export default function BackgroundSwitch() {
         Background
       </label>
       <Switch
+        aria-label="Background"
         checked={showBackground}
         onCheckedChange={(checked) =>
           setEffectiveSettings({ showBackground: checked })

@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Github, ArrowUpRight, Eye } from "lucide-react";
+import { Github, ArrowUpRight } from "lucide-react";
 
 // Asymmetric 12-col span cycling every 4 cards
 const SPAN_PATTERN = [
@@ -23,6 +23,18 @@ export default function ProjectCard({ project, index }) {
   const [attempt, setAttempt] = useState(0);
   const [imgState, setImgState] = useState("loading"); // "loading" | "loaded" | "failed"
   const imgRef = useRef(null);
+  const [allSkills, setAllSkills] = useState(false);
+  const cardRef = useRef(null);
+
+  // Collapse the full skill list once the card has scrolled off screen.
+  useEffect(() => {
+    if (!allSkills) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) setAllSkills(false);
+    });
+    observer.observe(cardRef.current);
+    return () => observer.disconnect();
+  }, [allSkills]);
   const src = urls[attempt] ?? null;
 
   const hasLiveUrl = project.live_url && project.live_url !== project.code_url;
@@ -55,7 +67,8 @@ export default function ProjectCard({ project, index }) {
 
   return (
     <article
-      className={`group relative col-span-12 ${SPAN_PATTERN[index % 4]} min-w-0 border border-border hover:border-primary/40 transition-all duration-300 overflow-hidden flex flex-col bg-card hover:shadow-xl hover:shadow-black/20`}
+      ref={cardRef}
+      className={`group relative col-span-12 ${SPAN_PATTERN[index % 4]} flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition duration-500 ease-silk hover:-translate-y-1 hover:shadow-lift`}
     >
       {/* Preview image area */}
       <Link
@@ -63,22 +76,11 @@ export default function ProjectCard({ project, index }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Open ${project.name} ${hasLiveUrl ? "live site" : "repository"}`}
-        className="relative block w-full aspect-video bg-muted overflow-hidden border-b border-border"
+        className="relative block w-full aspect-video rounded-none overflow-hidden border-b border-border bg-muted"
       >
         {/* Skeleton shimmer while image loads */}
         {imgState === "loading" && src && (
           <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-muted via-muted/60 to-muted bg-[length:200%_100%]" />
-        )}
-
-        {/* Live badge */}
-        {isLive && imgState !== "failed" && (
-          <span className="absolute top-3 left-3 z-10 flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-wide glass px-2 py-1 text-foreground/80">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
-            </span>
-            live
-          </span>
         )}
 
         {src && imgState !== "failed" ? (
@@ -94,24 +96,16 @@ export default function ProjectCard({ project, index }) {
               referrerPolicy="no-referrer"
               onLoad={() => setImgState("loaded")}
               onError={handleError}
-              className={`w-full h-full object-cover object-top saturate-90 transition-all duration-500 group-hover:scale-[1.03] ${
+              className={`w-full h-full object-cover object-top transition-all duration-500 group-hover:scale-[1.03] ${
                 imgState === "loaded" ? "opacity-100" : "opacity-0"
               }`}
             />
-            {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent pointer-events-none" />
+            {/* Dark mode only: a light card colour washes out the image. */}
+            <div className="absolute inset-0 hidden bg-gradient-to-t from-card/80 via-transparent to-transparent pointer-events-none dark:block" />
           </>
         ) : (
-          /* Fallback placeholder */
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground/30"
-            style={{
-              backgroundImage:
-                "repeating-linear-gradient(45deg, hsl(var(--border) / 0.3) 0, hsl(var(--border) / 0.3) 1px, transparent 1px, transparent 14px)",
-            }}
-          >
-            <Eye size={20} />
-            <span className="font-mono text-[10px]">preview unavailable</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+            <span className="text-xs">preview unavailable</span>
           </div>
         )}
 
@@ -121,9 +115,11 @@ export default function ProjectCard({ project, index }) {
 
       {/* Card body */}
       <div className="relative p-5 sm:p-6 flex-1 flex flex-col min-w-0">
-        <h3 className="font-extrabold tracking-tight text-[clamp(1.1rem,1.6vw,1.4rem)] mb-2 break-words">
-          {project.name}
-        </h3>
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <h3 className="text-2xl break-words">
+            {project.name}
+          </h3>
+        </div>
 
         <p className="text-sm text-muted-foreground leading-relaxed flex-1">
           {project.about}
@@ -133,18 +129,23 @@ export default function ProjectCard({ project, index }) {
           {/* Skill tags */}
           {project.skills?.length > 0 && (
             <div className="flex flex-wrap gap-1.5 min-w-0">
-              {project.skills.slice(0, 5).map((skill) => (
+              {project.skills.slice(0, allSkills ? undefined : 5).map((skill) => (
                 <span
                   key={skill}
-                  className="font-mono text-[10px] text-muted-foreground/70 bg-muted/50 px-1.5 py-0.5 rounded-sm"
+                  className="text-xs text-muted-foreground"
                 >
                   {skill}
                 </span>
               ))}
               {project.skills.length > 5 && (
-                <span className="font-mono text-[10px] text-muted-foreground/50">
-                  +{project.skills.length - 5}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setAllSkills(!allSkills)}
+                  aria-expanded={allSkills}
+                  className="cursor-pointer text-xs text-bronze-text underline underline-offset-4"
+                >
+                  {allSkills ? "Show less" : `+${project.skills.length - 5}`}
+                </button>
               )}
             </div>
           )}
@@ -155,7 +156,7 @@ export default function ProjectCard({ project, index }) {
               href={project.code_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-8 h-8 flex items-center justify-center border border-border text-muted-foreground hover:border-primary hover:text-primary transition-all duration-150 hover:bg-primary/5"
+              className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-sand"
               aria-label={`${project.name} source code on GitHub`}
             >
               <Github size={13} />
@@ -165,7 +166,7 @@ export default function ProjectCard({ project, index }) {
                 href={project.live_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 flex items-center justify-center border border-border text-muted-foreground hover:border-primary hover:text-primary transition-all duration-150 hover:bg-primary/5"
+                className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-sand"
                 aria-label={`${project.name} live demo`}
               >
                 <ArrowUpRight size={13} />

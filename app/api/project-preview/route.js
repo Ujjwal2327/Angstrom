@@ -27,13 +27,14 @@
 //   - Capturing is rate limited per visitor, and only ever opens public http(s)
 //     addresses (see lib/safeUrl.js).
 import prisma from "@/lib/db";
+import { auth } from "@/auth";
 import { rateLimit } from "@/lib/rateLimit";
 import {
   captureAndStore,
   getRecentFailure,
   getStoredScreenshot,
 } from "@/lib/projectScreenshots";
-import { previewVersion } from "@/lib/projectPreview";
+import { draftPreview, previewVersion } from "@/lib/projectPreview";
 
 // Only the fallback path opens a site, which can take a while on a cold start.
 export const maxDuration = 60;
@@ -135,5 +136,39 @@ export async function GET(request) {
   } catch (error) {
     console.error("[project-preview] unexpected error:", error);
     return fail(500, "Something went wrong.", "no-store");
+  }
+}
+
+// POST { live_url, code_url }: what the card would show for links that are not
+// saved yet. Unlike GET it takes a URL, so it is for signed-in people only and
+// rate limited. Nothing is stored. It lives here because only this route ships
+// the browser.
+export async function POST(request) {
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!email) return fail(401, "Sign in first.", "no-store");
+  const { ok } = await rateLimit(`preview-draft:${email}`, 10, 60);
+  if (!ok) return fail(429, "Too many requests.", "no-store");
+
+  try {
+    const { live_url, code_url } = await request.json();
+    const { isLive, og, github } = await draftPreview(live_url, code_url);
+    let shot = null;
+    if (isLive && !og) {
+      try {
+        const { captureScreenshot } = await import("@/lib/captureScreenshot");
+        const image = await captureScreenshot(live_url);
+        shot = `data:image/webp;base64,${Buffer.from(image).toString("base64")}`;
+      } catch (error) {
+        console.warn(`[project-preview] draft ${live_url}: ${error.message}`);
+      }
+    }
+    return Response.json(
+      { urls: [og, shot, github].filter(Boolean) },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.warn(`[project-preview] draft: ${error.message}`);
+    return fail(400, "Could not build a preview.", "no-store");
   }
 }

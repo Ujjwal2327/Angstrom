@@ -1,6 +1,7 @@
 // components/forms/ProfileForm/sections/ProfilesSection.js
 
 "use client";
+import BrandIcon from "@/components/BrandIcon";
 import {
   FormControl,
   FormField,
@@ -8,7 +9,6 @@ import {
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import Image from "next/image";
 import { profiles } from "@/constants";
 import Link from "next/link";
 import { fieldInputClass } from "../shared/formFieldStyles";
@@ -23,12 +23,15 @@ export default function ProfilesSection({ control }) {
           name={`profiles.${profileName}`}
           render={({ field }) => (
             <FormItem
-              className={`flex items-center gap-3 border border-border p-2.5 transition-opacity ${
-                !field.value?.trim() ? "opacity-50" : "opacity-100"
+              className={`flex items-center gap-3 space-y-0 rounded-lg border px-3 py-2 transition ${
+                field.value?.trim()
+                  ? "border-bronze bg-sand font-medium"
+                  : "border-dashed border-border [&_svg]:opacity-40"
               }`}
             >
               <FormLabel className="flex-shrink-0">
                 <Link
+                  aria-label={profiles[profileName].name}
                   href={
                     field.value
                       ? `${profiles[profileName].base_url}${field.value}`
@@ -47,21 +50,14 @@ export default function ProfilesSection({ control }) {
                       geeksforgeeks, leetcode). Pinning both dimensions with
                       an explicit utility class overrides the preflight rule
                       and keeps every icon in a consistent square slot. */}
-                  <Image
-                    src={`/icons/profiles/${profileName}.svg`}
-                    width={26}
-                    height={26}
-                    alt={`${profileName} logo`}
-                    loading="lazy"
-                    className="size-[26px]"
-                  />
+                  <BrandIcon name={profileName} src={`/icons/profiles/${profileName}.svg`} className="size-5" />
                 </Link>
               </FormLabel>
               <FormControl>
                 <Input
                   {...field}
                   placeholder={`${profiles[profileName].name} username`}
-                  className={`${fieldInputClass} border-none px-0 h-auto`}
+                  className={`${fieldInputClass} h-auto border-0 bg-transparent py-1 focus-visible:shadow-none`}
                 />
               </FormControl>
             </FormItem>

@@ -3,7 +3,7 @@ import { getUserByEmail, getUserByUsername } from "@/action/user";
 import { auth } from "@/auth";
 import { notFound } from "next/navigation";
 import { capitalizeString } from "@/utils";
-import { sectionMeta, defaultSectionOrder } from "@/constants";
+import { defaultSectionOrder } from "@/constants";
 import ProfileHero from "@/components/profile/ProfileHero";
 import DotNav from "@/components/profile/DotNav";
 import AchievementsSection from "@/components/profile/sections/AchievementsSection";
@@ -13,6 +13,7 @@ import EducationSection from "@/components/profile/sections/EducationSection";
 import SkillsSection from "@/components/profile/sections/SkillsSection";
 import FooterCta from "@/components/profile/FooterCta";
 import { buildProfileJsonLd } from "@/lib/buildProfileJsonLd";
+import "@/app/landing.css";
 
 export async function generateMetadata({ params }) {
   const { username: raw } = await params;
@@ -46,6 +47,7 @@ const SECTION_RENDERERS = {
       index={index}
       noBorder={noBorder}
       achievements={user.achievements}
+      highlights={user.highlights}
     />
   ),
   experience: (user, id, index, noBorder) => (
@@ -113,7 +115,7 @@ export default async function UserPage({ params }) {
       : defaultSectionOrder;
 
   const hasContent = {
-    achievements: Boolean(user.achievements?.trim()),
+    achievements: Boolean(user.highlights?.length || user.achievements?.trim()),
     experience: Boolean(user.experience?.length),
     projects: Boolean(user.projects?.length),
     education: Boolean(user.education?.length),
@@ -127,7 +129,7 @@ export default async function UserPage({ params }) {
 
   const dotNavSections = visibleSections.map((id) => ({
     id,
-    label: sectionMeta[id].label,
+    label: { achievements: "Highlights", experience: "Experience", projects: "Projects", skills: "Stack", education: "Education" }[id],
   }));
 
   const jsonLd = buildProfileJsonLd(user);
@@ -138,7 +140,7 @@ export default async function UserPage({ params }) {
   const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 
   return (
-    <div className="-m-10 overflow-x-hidden">
+    <div data-landing className="-m-10 overflow-x-clip pt-10">
       {/* Machine-readable summary of this whole page — see
           lib/buildProfileJsonLd.js. Lets anything that fetches this URL read
           the full profile from one parseable object instead of needing to
@@ -148,13 +150,13 @@ export default async function UserPage({ params }) {
         dangerouslySetInnerHTML={{ __html: jsonLdString }}
       />
 
-      <DotNav sections={dotNavSections} />
-
       <ProfileHero
         user={user}
         isOwner={isOwner}
         isCreator={user.username === process.env.MY_USERNAME}
       />
+
+      <DotNav sections={dotNavSections} />
 
       {visibleSections.length === 0 ? (
         <div className="max-w-5xl mx-auto px-5 sm:px-8 py-32 text-center">

@@ -10,7 +10,7 @@ export default function TopMenuItemsList() {
 
   return (
     <nav aria-label="Tools navigation">
-      <p className="px-2 pb-2 font-mono text-[0.65rem] uppercase tracking-widest text-muted-foreground/60">
+      <p className="px-2 pb-2 text-[0.65rem] text-muted-foreground">
         Tools
       </p>
       <ul className="space-y-0.5">
@@ -31,7 +31,7 @@ export default function TopMenuItemsList() {
                 >
                   <span>{item.name}</span>
                   <span
-                    className={`flex-shrink-0 transition-colors ${isActive ? "text-primary" : "text-muted-foreground/50"}`}
+                    className={`flex-shrink-0 transition-colors ${isActive ? "text-primary" : "text-muted-foreground"}`}
                   >
                     {item.icon || item.iconSrc}
                   </span>

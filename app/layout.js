@@ -1,4 +1,4 @@
-import { Inter } from "next/font/google";
+import { Philosopher, Jost, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar/Navbar";
 import { ThemeProvider } from "@/providers/themeProvider";
@@ -6,16 +6,37 @@ import { Toaster } from "@/components/ui/sonner";
 import DynamicHeight from "@/components/ui/DynamicHeight";
 import { Analytics } from "@vercel/analytics/react";
 
-const inter = Inter({ subsets: ["latin"] });
+// Display face: headings, names, big figures. Only Bold is used by the design.
+const philosopher = Philosopher({
+  subsets: ["latin"],
+  weight: "700",
+  style: ["normal", "italic"],
+  variable: "--font-philosopher",
+  display: "swap",
+});
+
+// Interface and body face. Variable font, so 300 / 400 / 500 cost one file.
+const jost = Jost({
+  subsets: ["latin"],
+  variable: "--font-jost",
+  display: "swap",
+});
+
+// Code only (editors, JSON, snapshots).
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_BASE_URL || "https://angstrom.vercel.app",
   ),
-  title: "Angstrom — Developer Toolbox & Portfolio",
+  title: "Angstrom: Developer Toolbox & Portfolio",
   description:
-    "Code snapshots, diff viewer, JSON slicer, markdown editor, and a portfolio builder — all in one place for developers.",
-  icons: { icon: "/favicon.ico" },
+    "Code snapshots, diff viewer, JSON slicer, markdown editor, and a portfolio builder, all in one place for developers.",
+  icons: { icon: "/logo.svg" },
   keywords: [
     "Angstrom",
     "developer portfolio",
@@ -24,44 +45,45 @@ export const metadata = {
     "JSON slicer",
     "markdown editor",
     "github profile builder",
-    "ray.so alternative",
   ],
   robots: "index, follow",
   authors: [{ name: "Ujjwal" }],
   publisher: "Ujjwal",
 };
 
-const lang = "en";
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f1ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#14120f" },
+  ],
+};
 
 export default function RootLayout({ children }) {
   return (
-    // suppressHydrationWarning — next-themes sets className="dark" on <html> client-side.
-    // Without this attribute React logs a hydration mismatch warning in the console.
-    // Official fix: https://nextjs.org/docs/messages/react-hydration-error
-    //
-    // data-scroll-behavior="smooth" — globals.css sets `scroll-behavior: smooth`
-    // on `*`. Next.js 16's router needs this attribute to know that's
-    // intentional, otherwise it logs a console warning on every route
-    // transition. Official fix: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+    // suppressHydrationWarning: next-themes sets the class on <html> client-side.
+    // data-scroll-behavior: the CSS sets smooth scrolling; Next's router needs
+    // to be told that is intentional.
     <html
-      lang={lang}
+      lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
+      className={`${philosopher.variable} ${jost.variable} ${geistMono.variable}`}
     >
-      <body className={inter.className}>
+      <body>
         <DynamicHeight />
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
           <Navbar />
-          {/* pt-14 compensates for the fixed 56px (h-14) navbar */}
-          <div className="pt-14 p-10">{children}</div>
+          {/* Kept for the pages not redesigned yet. Step 3 replaces this
+              wrapper with proper layouts and removes the -m-10 hacks. */}
+          <div className="p-10 pt-24">{children}</div>
           <Analytics />
+          <Toaster closeButton />
         </ThemeProvider>
-        <Toaster richColors closeButton />
       </body>
     </html>
   );

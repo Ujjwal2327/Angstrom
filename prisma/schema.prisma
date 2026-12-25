@@ -40,6 +40,8 @@ model User {
   projects     Project[]
   education    Education[]
   experience   Experience[]
+  highlights   Highlight[]
+  images       Image[]
 }
 
 model Project {
@@ -56,6 +58,7 @@ model Project {
   // distinct categories are actually in use, so someone with only one kind
   // of project right now isn't nudged into labelling it at all.
   category String?
+  image    String?
   userId   Int
   user     User     @relation(fields: [userId], references: [id])
 
@@ -108,4 +111,26 @@ model Experience {
   user     User    @relation(fields: [userId], references: [id])
 
   @@unique([userId, company, position])
+}
+model Highlight {
+  id          Int     @id @default(autoincrement())
+  order       Int
+  label       String?
+  figure      String?
+  title       String
+  description String?
+  userId      Int
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Image {
+  id        String   @id @default(cuid())
+  userId    Int
+  data      Bytes
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

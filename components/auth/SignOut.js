@@ -12,9 +12,9 @@ export default function SignOut({ isFull }) {
       }}
     >
       <Button
-        variant="destructive"
+        size="lg"
         type="submit"
-        className={`h-11 gap-2.5 font-medium ${isFull ? "w-full" : ""}`}
+        className={`gap-2.5 ${isFull ? "w-full" : ""}`}
         aria-label="Sign out of Angstrom"
       >
         <LogOut size={15} className="flex-shrink-0" />

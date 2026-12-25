@@ -5,6 +5,7 @@ export const projectSchema = z
     order: z.number(),
     name: z.string().trim().min(1, { message: "Project name is required" }),
     code_url: z.string().trim().url({ message: "Invalid URL" }),
+    image: z.string().regex(/^(\/api\/image\/[a-z0-9]+)?$/i).optional(),
     live_url: z.string().trim().optional(),
     // Optional grouping label (e.g. "Client Work", "Independent") — see
     // components/profile/ProjectsGrid.js for how/when this turns into a

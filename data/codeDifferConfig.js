@@ -1,4 +1,4 @@
-export const themes = ["hc-black", "light", "vs-dark"];
+export const themes = ["angstrom", "hc-black", "light", "vs-dark"];
 export const tabSizes = [2, 4, 6, 8];
 export const fontSizes = [10, 12, 14, 16, 18, 20, 22, 24];
 export const fontFamilies = [

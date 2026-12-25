@@ -1,11 +1,12 @@
 // components/forms/ProfileForm/sections/SkillsSection.js
 
+import BrandIcon from "@/components/BrandIcon";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { categorizedSkills } from "@/constants";
+import { categorizedSkills, skills as known } from "@/constants";
 import { useCallback, useState } from "react";
 import { skillExistsInCategories } from "@/utils";
 import { arrayMove } from "@dnd-kit/sortable";
@@ -17,9 +18,10 @@ import { fieldInputClass } from "../shared/formFieldStyles";
 const SkillItem = ({ skill, onClick }) => (
   <div
     onClick={onClick}
-    className="text-sm px-2 py-1.5 ml-2 opacity-70 hover:bg-secondary hover:opacity-100 flex gap-x-4 items-center cursor-pointer transition-colors"
+    className="text-sm px-2 py-1.5 ml-2 opacity-80 hover:bg-secondary hover:opacity-100 flex gap-x-4 items-center cursor-pointer transition-colors"
     aria-label={`add skill ${skill}`}
   >
+    <BrandIcon name={skill} src={known[skill]?.icon} className="size-4" />
     {skill}
   </div>
 );
@@ -32,13 +34,14 @@ function SortableSkillBadge({ skill, onRemove }) {
   return (
     <div ref={setNodeRef} style={style} className="my-1.5 mx-1 inline-flex">
       <Badge
-        variant="secondary"
-        className="rounded-none cursor-grab active:cursor-grabbing touch-none gap-1.5 pl-1.5"
-        {...attributes}
-        {...listeners}
+        variant="default"
+        className="rounded-md cursor-grab active:cursor-grabbing touch-none gap-1.5 pl-1.5"
       >
+        <span {...attributes} {...listeners} className="inline-flex items-center gap-1.5">
         <GripVertical className="w-3 h-3 opacity-50" />
+        <BrandIcon name={skill} src={known[skill]?.icon} className="size-4 [img&]:invert" />
         {skill}
+        </span>
         <button
           type="button"
           onClick={(e) => {
@@ -111,7 +114,7 @@ export default function SkillsSection({
 
   return (
     <div className="grid md:grid-cols-2 gap-6">
-      <div className="md:h-[333px] w-full border border-border p-4 flex flex-wrap items-start content-start overflow-auto">
+      <div className="md:h-[333px] w-full border-y border-border py-4 flex flex-wrap items-start content-start overflow-auto">
         <SortableList
           items={skills}
           onReorder={handleReorder}
@@ -132,7 +135,7 @@ export default function SkillsSection({
           </div>
         )}
       </div>
-      <ScrollArea className="h-[333px] border border-border p-4 relative pt-[4.5rem]">
+      <ScrollArea className="h-[333px] border-y border-border p-4 relative pt-[4.5rem]">
         <div className="p-4 absolute top-0 left-0 bg-background z-10 w-full flex justify-between gap-2 border-b border-border">
           <Input
             placeholder="Search a skill to add..."
@@ -147,7 +150,7 @@ export default function SkillsSection({
             <Button
               type="button"
               variant="secondary"
-              className="rounded-none flex-shrink-0"
+              className="flex-shrink-0"
               onClick={() => handleAddSkill(skillSearchQuery)}
               aria-label={`add skill ${skillSearchQuery}`}
             >

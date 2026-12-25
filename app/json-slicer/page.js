@@ -1,5 +1,7 @@
 import JsonSlicer from "@/components/JsonSlicer";
 
+import ToolShell from "@/components/ToolHeader";
+
 export function generateMetadata() {
   return {
     title: "JSON Slicer | Angstrom",
@@ -9,5 +11,9 @@ export function generateMetadata() {
 }
 
 export default async function JsonSlicerPage() {
-  return <JsonSlicer />;
+  return (
+    <ToolShell title="JSON Slicer" text="Pick the fields you need and copy only those.">
+      <JsonSlicer />
+    </ToolShell>
+  );
 }

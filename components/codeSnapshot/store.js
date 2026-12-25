@@ -5,7 +5,7 @@ import { persist } from "zustand/middleware";
 const commonDefaultSettings = {
   code: languages["c++"].codeSnippet,
   title: "main.cpp",
-  theme: "bitmap",
+  theme: "angstrom",
   darkMode: true,
   showBackground: true,
   language: "c++",
@@ -56,7 +56,7 @@ const useStore = create(
       },
     }),
     {
-      name: "snapshotSettings",
+      name: "snapshotSettings:v2",
     }
   )
 );
