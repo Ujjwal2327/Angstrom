@@ -8,7 +8,7 @@
 // Kept in one file since all three only ever get used together, from AiImportDialog.js.
 
 import { getFormDefaultValues } from "./getFormDefaultValues";
-import { profiles as knownProfiles } from "@/constants";
+import { profiles as knownProfiles, defaultSectionOrder } from "@/constants";
 
 // Using a constant instead of literal backticks lets the big template
 // literal below stay a single ordinary string — no escaping to track.
@@ -34,9 +34,10 @@ export function generateAiImportPrompt(user) {
    Use plain words. Don't open with a teaser or an implementation detail, and don't just list features. No framework, library or tool names here; those go in "skills".
 4. Check every claim against the code, including claims already in my current descriptions (counts, limits, quality levels, "works offline", "demo doesn't work"). Fix what's wrong and tell me what you changed.
 5. Build the skills list from the current list, the repos, and my resume. Merge duplicates and order by strongest / most used.
-6. If you can't open a link, don't guess. Say so in one line and leave that part unchanged. If a project has no repo, use the live URL as code_url and tell me.
+6. If you can't open a link, don't guess. Say so in one line and leave that part unchanged. If a project has no repo or its code is private, leave code_url empty. Never fill it with a placeholder such as my GitHub profile.
 7. Order projects from strongest to weakest. The page shows them in groups of four where #1 and #4 get wide cards (then #5 and #8, and so on), so put the strongest at #1 and another strong one at #4.
 8. Tell me about anything broken or risky you notice, such as exposed keys or a dead live demo.
+9. Set "sectionOrder" so a recruiter sees my strongest, most relevant evidence first. Experience usually leads if it is recent and substantial, projects if they say more than my work history. Education goes near the top only for students and new graduates. Highlights ("achievements") go high only if they are strong. In your note, say why you chose this order. "skills" is the skills section.
 
 ## Highlights
 
@@ -78,16 +79,17 @@ ${FENCE}json
   "lastname": "string",
   "pic": "string",
   "about": "one or two short first-person sentences",
+  "sectionOrder": ${JSON.stringify(defaultSectionOrder)},
   "highlights": [
     { "label": "e.g. Hackathons", "figure": "optional, e.g. 1st", "title": "required", "description": "one sentence" }
   ],
   "profiles": { "platform": "handle only, never a URL" },
   "skills": ["1-30 characters each"],
   "experience": [
-    { "company": "", "position": "", "start": "Jan 2023", "end": "blank if present", "about": "1-3 sentences, impact first" }
+    { "company": "", "company_url": "company website, or empty", "position": "", "start": "Jan 2023", "end": "blank if present", "about": "1-3 sentences, impact first" }
   ],
   "projects": [
-    { "name": "", "code_url": "required URL", "live_url": "optional URL", "category": "e.g. Client Work or Independent; blank if unclear", "skills": ["subset of top-level skills"], "about": "as described in step 3" }
+    { "name": "", "code_url": "repo URL; empty if private or none", "live_url": "live URL; required if code_url is empty", "category": "e.g. Client Work or Independent; blank if unclear", "skills": ["subset of top-level skills"], "about": "as described in step 3" }
   ],
   "education": [
     { "institution": "", "degree": "", "specialization": "", "score": "", "start": "", "end": "" }
@@ -202,10 +204,19 @@ function normalizeProfiles(obj) {
   }, {});
 }
 
-function normalizeExperience(arr) {
+// Unknown and repeated ids are ignored. Sections the reply left out keep their
+// current order, after the ones it listed.
+function normalizeSectionOrder(order, current) {
+  const listed = toArr(order).filter((id) => defaultSectionOrder.includes(id));
+  return [...new Set([...listed, ...current])];
+}
+
+function normalizeExperience(arr, current = []) {
   return toArr(arr).map((e, i) => ({
     order: i,
     company: toStr(e?.company),
+    // A reply without the field keeps the link already saved for that company.
+    company_url: toStr(e?.company_url, current.find((c) => c.company === e?.company)?.company_url || ""),
     position: toStr(e?.position),
     start: toStr(e?.start),
     end: toStr(e?.end),
@@ -251,6 +262,7 @@ export function normalizeAiResult(raw, currentValues, realEmail) {
     firstname: toStr(r.firstname, currentValues.firstname),
     lastname: toStr(r.lastname, currentValues.lastname),
     about: toStr(r.about, currentValues.about),
+    sectionOrder: normalizeSectionOrder(r.sectionOrder, currentValues.sectionOrder),
     // An empty reply keeps what's there rather than wiping it.
     highlights: normalizeHighlights(r.highlights).length
       ? normalizeHighlights(r.highlights)
@@ -260,12 +272,12 @@ export function normalizeAiResult(raw, currentValues, realEmail) {
       : currentValues.profiles,
     skills: r.skills ? normalizeSkills(r.skills) : currentValues.skills,
     experience: r.experience
-      ? normalizeExperience(r.experience)
+      ? normalizeExperience(r.experience, currentValues.experience)
       : currentValues.experience,
     projects: r.projects
       ? normalizeProjects(r.projects).map((p) => ({
           ...p,
-          image: currentValues.projects.find((c) => c.name === p.name || c.code_url === p.code_url)?.image || "",
+          image: currentValues.projects.find((c) => c.name === p.name || (p.code_url && c.code_url === p.code_url))?.image || "",
         }))
       : currentValues.projects,
     education: r.education

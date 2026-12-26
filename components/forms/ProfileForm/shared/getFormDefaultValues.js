@@ -81,6 +81,7 @@ export function getFormDefaultValues(user) {
       user.experience?.map((e) => ({
         order: e.order,
         company: e.company,
+        company_url: e.company_url || "",
         position: e.position,
         start: e.start,
         end: e.end || "",

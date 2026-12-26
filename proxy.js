@@ -19,7 +19,7 @@ import { getUserByEmail } from "@/action/user";
 export default async function proxy(request) {
   const { pathname } = request.nextUrl;
 
-  const protectedRoutes = [/^\/users\/[^/]+\/edit$/];
+  const protectedRoutes = [/^\/users\/[^/]+\/edit$/, /^\/resume(\/.*)?$/];
   const isProtectedRoute = protectedRoutes.some((p) => p.test(pathname));
 
   const session = await auth();
@@ -86,7 +86,14 @@ export default async function proxy(request) {
 }
 
 export const config = {
+  // Only the pages that depend on who is signed in. The tool pages are left
+  // out so they are served straight from the CDN without waiting on a function.
   matcher: [
-    "/((?!api|_next/static|_next/image|images|icons|favicon.ico|logo.svg|sitemap.xml|robots.txt).*)",
+    "/",
+    "/sign-in",
+    "/sign-out",
+    "/register",
+    "/users/:path*",
+    "/resume/:path*",
   ],
 };

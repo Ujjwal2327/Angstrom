@@ -14,7 +14,7 @@
 //                   just a safe fallback that still lets them sign out.
 
 import Link from "next/link";
-import { LogIn, LogOut, Pencil, UserCircle } from "lucide-react";
+import { FileText, LogIn, LogOut, Pencil, UserCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -103,6 +103,12 @@ export default function AccountMenu({ state, username, pic, name }) {
             >
               <Pencil size={15} />
               Edit portfolio
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/resume" className="flex items-center gap-2 cursor-pointer">
+              <FileText size={15} />
+              My resumes
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />

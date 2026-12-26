@@ -3,11 +3,6 @@
 //
 // Ctrl/⌘ K palette built directly on cmdk (already in package.json) inside
 // the existing Dialog, so no new shadcn component is needed.
-//
-// The signed-in person's username lives in the zustand store, but nothing
-// fills it until the menu sheet is opened (BottomMenuItemsList only mounts
-// then). So the first time the palette opens for a signed-in visitor with an
-// empty store, it loads /api/user itself.
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -22,6 +17,7 @@ import {
   BookOpen,
   Braces,
   FileText,
+  FileUser,
   Home,
   LogIn,
   LogOut,
@@ -32,8 +28,7 @@ import {
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { menuItems } from "@/constants.js";
-import useStore from "@/stores/useStore";
-import { readJson } from "@/lib/readJson";
+import { useMe } from "@/stores/useStore";
 import "./CommandPalette.css";
 
 const REPO_URL = "https://github.com/Ujjwal2327/Angstrom";
@@ -43,6 +38,7 @@ const TOOL_ICONS = {
   "/code-snapshot": SquareDashedBottomCode,
   "/json-slicer": Braces,
   "/markdown-editor": FileText,
+  "/resume": FileUser,
 };
 
 const TOOL_KEYWORDS = {
@@ -50,6 +46,7 @@ const TOOL_KEYWORDS = {
   "/code-snapshot": ["screenshot", "image", "export", "carbon", "ray"],
   "/json-slicer": ["json", "filter", "extract"],
   "/markdown-editor": ["readme", "md", "mermaid"],
+  "/resume": ["cv", "builder", "job", "tailor", "ai", "pdf"],
 };
 
 function Item({ icon: Icon, label, hint, keywords, onSelect, current }) {
@@ -80,7 +77,7 @@ function matchWords(value, search, keywords = []) {
 export default function CommandPalette({ signedIn }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, setUser } = useStore();
+  const me = useMe();
   const [open, setOpen] = useState(false);
   const [shortcut, setShortcut] = useState("");
 
@@ -103,23 +100,6 @@ export default function CommandPalette({ signedIn }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Load the username once, the first time the palette opens.
-  useEffect(() => {
-    if (!open || !signedIn || user) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const data = await readJson(await fetch("/api/user"));
-        if (!cancelled && data.user) setUser(data.user);
-      } catch {
-        // The palette still works without account items.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, signedIn, user, setUser]);
-
   const run = useCallback(
     (action) => () => {
       setOpen(false);
@@ -129,7 +109,7 @@ export default function CommandPalette({ signedIn }) {
   );
   const go = (path) => run(() => router.push(path));
 
-  const username = user?.username;
+  const username = me?.username;
 
   return (
     <>

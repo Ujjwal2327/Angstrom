@@ -38,11 +38,19 @@ export default function Template({ children }) {
         if (el.getBoundingClientRect().top >= window.innerHeight) seen.observe(el);
       });
     scan();
-    const added = new MutationObserver(scan);
+    // Editors mutate the DOM on every keystroke: scan at most once per frame.
+    let frame = 0;
+    const added = new MutationObserver(() => {
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        scan();
+      });
+    });
     added.observe(ref.current, { childList: true, subtree: true });
     return () => {
       seen.disconnect();
       added.disconnect();
+      cancelAnimationFrame(frame);
     };
   }, []);
 

@@ -1,8 +1,27 @@
 import { cn } from "@/lib/utils";
 import { fonts } from "@/data/codeSnapshotConfig";
 import useStore from "./store";
-import hljs from "highlight.js";
+// The common set plus the extra languages in the picker, not all of them.
+import hljs from "highlight.js/lib/common";
+import clojure from "highlight.js/lib/languages/clojure";
+import crystal from "highlight.js/lib/languages/crystal";
+import dockerfile from "highlight.js/lib/languages/dockerfile";
+import elm from "highlight.js/lib/languages/elm";
+import elixir from "highlight.js/lib/languages/elixir";
+import erlang from "highlight.js/lib/languages/erlang";
+import haskell from "highlight.js/lib/languages/haskell";
+import lisp from "highlight.js/lib/languages/lisp";
+import matlab from "highlight.js/lib/languages/matlab";
+import delphi from "highlight.js/lib/languages/delphi";
+import powershell from "highlight.js/lib/languages/powershell";
+import scala from "highlight.js/lib/languages/scala";
 import Editor from "react-simple-code-editor";
+
+Object.entries({
+  clojure, crystal, dockerfile, elm,
+  elixir, erlang, haskell, lisp,
+  matlab, delphi, powershell, scala,
+}).forEach(([name, language]) => hljs.registerLanguage(name, language));
 
 export default function CodeSnapshotEditor({ scale }) {
   const { getEffectiveSettings, setEffectiveSettings } = useStore();

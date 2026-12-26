@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const sections = ["basic info", "arrange sections", "highlights", "profiles", "skills", "experience", "projects", "education"];
+const sections = ["basic info", "arrange sections", "highlights", "profiles", "skills", "experience", "projects", "education", "resume"];
 const idOf = (t) => t.replace(/ /g, "-");
 
 export default function SectionRail() {

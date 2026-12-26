@@ -1,6 +1,7 @@
 "use client";
 import { useTheme } from "next-themes"
 import { Toaster as Sonner } from "sonner"
+import Spinner from "@/components/ui/Spinner"
 
 const Toaster = ({
   ...props
@@ -10,6 +11,7 @@ const Toaster = ({
   return (
     (<Sonner
       theme={theme}
+      icons={{ loading: <Spinner /> }}
       className="toaster group"
       style={{
         "--normal-bg": "var(--card)",

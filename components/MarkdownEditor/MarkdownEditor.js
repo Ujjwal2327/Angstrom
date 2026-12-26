@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useId, createContext, useContext, memo } from "react";
 import {
   Bold, CircleHelp, Code, Columns2, Copy, Heading, Image as ImageIcon, Italic, Link2, List,
   ListChecks, ListOrdered, Maximize, MessageSquareCode, Minus, Moon, PanelLeft, PanelRight,
@@ -9,13 +9,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import "./MarkdownEditor.css";
-import {
+// One build of the editor, limited to the common code languages. This whole
+// file is loaded on demand by MarkdownEditorLoader.js.
+import MDEditor, {
   getCommands,
   getExtraCommands,
-} from "@uiw/react-md-editor/nohighlight";
+} from "@uiw/react-md-editor/common";
 import { getCodeString } from "rehype-rewrite";
-import mermaid from "mermaid";
 import { useTheme } from "next-themes";
+import Loader from "@/components/ui/Loader";
+import Spinner from "@/components/ui/Spinner";
 import { GOLD_ICONS, iconFile } from "@/lib/goldIcons";
 import { profiles } from "@/constants";
 import {
@@ -24,14 +27,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import Loader from "@/components/ui/Loader";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-
-const MDEditor = dynamic(() => import("@uiw/react-md-editor"), {
-  ssr: false,
-  loading: () => <Loader className="h-[calc(var(--vh,1vh)*100-10rem)]" />,
-});
+import { useMe } from "@/stores/useStore";
+import { readJson } from "@/lib/readJson";
 
 // One icon family for the whole toolbar, in place of the library's glyphs.
 const TOOLBAR_ICONS = {
@@ -143,7 +141,8 @@ const plain = (text) =>
   text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
 
 function headingPoints(input, preview) {
-  const source = input.querySelector(".w-md-editor-text-pre");
+  const source =
+    input.querySelector(".w-md-editor-text-pre") ?? input.querySelector("textarea");
   const nodes = [];
   let text = "";
   const walker = document.createTreeWalker(source, NodeFilter.SHOW_TEXT);
@@ -162,7 +161,9 @@ function headingPoints(input, preview) {
     const j = found.findIndex((f, k) => k >= next && f.name === name);
     if (j < 0) continue;
     next = j + 1;
-    const [node, start] = nodes.findLast(([, begin]) => begin <= found[j].at);
+    const at = nodes.findLast(([, begin]) => begin <= found[j].at);
+    if (!at) continue;
+    const [node, start] = at;
     const range = document.createRange();
     range.setStart(node, found[j].at - start);
     range.setEnd(node, Math.min(found[j].at - start + 1, node.length));
@@ -234,7 +235,7 @@ function generateGitHubReadme(user) {
       experience
         .map(
           (exp) =>
-            `### 🌟 ${exp.position} @ ${exp.company}\n- [ ${exp.start} - ${exp.end || "Present"} ]${exp.about ? `\n- ${exp.about}` : ""}`,
+            `### 🌟 ${exp.position} @ ${exp.company_url ? `[${exp.company}](${exp.company_url})` : exp.company}\n- [ ${exp.start} - ${exp.end || "Present"} ]${exp.about ? `\n- ${exp.about}` : ""}`,
         )
         .join("\n\n") + "\n\n\n---  \n\n\n";
   }
@@ -245,7 +246,7 @@ function generateGitHubReadme(user) {
       projects
         .map(
           (project) =>
-            `### 🌟 ${project.name} | [Code](${project.code_url})${
+            `### 🌟 ${project.name}${project.code_url ? ` | [Code](${project.code_url})` : ""}${
               project.code_url !== project.live_url
                 ? ` | [Live](${project.live_url})`
                 : ""
@@ -272,9 +273,142 @@ function generateGitHubReadme(user) {
   return readme;
 }
 
-export default function MarkdownEditor({ user }) {
+// Defined outside the editor so React keeps diagrams mounted while you type;
+// a diagram is redrawn only when its own source changes. Mermaid is large, so
+// it is downloaded only when a document actually contains a diagram.
+function MermaidRenderer({ code }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [svg, setSvg] = useState("");
+  const [error, setError] = useState(null);
+  const containerRef = useRef(null);
+  // The diagram library is large: wait until a diagram is about to be seen.
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setSeen(true),
+      { rootMargin: "200px" },
+    );
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!seen) return;
+    let mounted = true;
+    const render = async () => {
+      try {
+        const { default: mermaid } = await import("mermaid");
+        if (!mounted) return;
+        mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+        const { svg: rendered } = await mermaid.render(`mermaid-${id}`, code);
+        if (mounted) {
+          setSvg(rendered);
+          setError(null);
+        }
+      } catch (err) {
+        if (mounted) setError(err.message);
+      }
+    };
+    render();
+    return () => {
+      mounted = false;
+    };
+  }, [seen, code, id]);
+
+  useEffect(() => {
+    if (svg && containerRef.current) containerRef.current.innerHTML = svg;
+  }, [svg, error]);
+
+  return (
+    <>
+      {error && <div className="mermaid-error">Error rendering diagram: {error}</div>}
+      {!error && !svg && <Loader />}
+      <div ref={containerRef} className="mermaid-container" hidden={Boolean(error)} />
+    </>
+  );
+}
+
+function CodeRenderer({ inline, children = [], className, ...props }) {
+  const isMermaid =
+    className && /^language-mermaid/.test(className.toLowerCase());
+  if (isMermaid) {
+    const code = children
+      ? getCodeString(props.node.children)
+      : children[0] || "";
+    return <MermaidRenderer code={code} />;
+  }
+  return <code className={className}>{children}</code>;
+}
+
+const PREVIEW_COMPONENTS = { code: CodeRenderer, img: PreviewImage };
+
+// Turning markdown into HTML is the slow part of typing, so the preview gets
+// the text only after a short pause, and renders only when that text changes.
+const PreviewText = createContext("");
+
+const RenderedMarkdown = memo(function RenderedMarkdown({ source }) {
+  return <MDEditor.Markdown source={source} components={PREVIEW_COMPONENTS} />;
+});
+
+function LivePreview() {
+  const source = useContext(PreviewText);
+  const ref = useRef(null);
+  // Scroll sync and the layout styles need a .w-md-editor-preview element. Add
+  // the class only if the library has not already wrapped us in one.
+  const [needsClass, setNeedsClass] = useState(false);
+  useEffect(() => {
+    setNeedsClass(!ref.current.parentElement.closest(".w-md-editor-preview"));
+  }, []);
+  return (
+    <div ref={ref} className={needsClass ? "w-md-editor-preview" : undefined}>
+      <RenderedMarkdown source={source} />
+    </div>
+  );
+}
+
+const renderPreview = () => <LivePreview />;
+
+// Longer documents take longer to render, so wait a little longer for them.
+function useDebounced(text) {
+  const [settled, setSettled] = useState(text);
+  useEffect(() => {
+    const wait = Math.min(150 + text.length / 100, 600);
+    const timer = setTimeout(() => setSettled(text), wait);
+    return () => clearTimeout(timer);
+  }, [text]);
+  return settled;
+}
+
+export default function MarkdownEditor() {
   const router = useRouter();
+  // The full profile is only needed to generate a README, and loads after the
+  // editor is already usable.
+  const me = useMe();
+  const [user, setUser] = useState(null);
+  const [profileFailed, setProfileFailed] = useState(false);
+  useEffect(() => {
+    if (!me?.username) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await readJson(await fetch("/api/user"));
+        if (!data.user) throw new Error(data.error);
+        if (!cancelled) setUser(data.user);
+      } catch (error) {
+        if (cancelled) return;
+        setProfileFailed(true);
+        toast.error(error.message || "Couldn't load your profile.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [me?.username]);
   const [value, setValue] = useState(defaultMarkdownValue);
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const previewText = useDebounced(value);
   // False until the saved draft (if any) has been read. Saving waits for it,
   // so the template can never overwrite a draft on the first render.
   const [draftReady, setDraftReady] = useState(false);
@@ -284,8 +418,6 @@ export default function MarkdownEditor({ user }) {
   const theme = chosen ?? resolvedTheme;
   useEffect(() => setChosen(null), [resolvedTheme]);
   const [previewMode, setPreviewMode] = useState("edit");
-  const mermaidCounterRef = useRef(0);
-  const mermaidIdRef = useRef(null);
 
   // Restore the last draft once, after mount (localStorage does not exist
   // during server rendering, so this cannot be the initial state).
@@ -353,12 +485,12 @@ export default function MarkdownEditor({ user }) {
       },
       icon: <Copy className="w-4 h-4" />,
       execute: () => {
-        navigator.clipboard.writeText(value).then(() => {
+        navigator.clipboard.writeText(valueRef.current).then(() => {
           toast.success("Markdown copied to clipboard!");
         });
       },
     }),
-    [value],
+    [],
   );
 
   const resetCommand = useMemo(
@@ -384,65 +516,6 @@ export default function MarkdownEditor({ user }) {
       execute: () => {},
     }),
     [],
-  );
-
-  const MermaidRenderer = useCallback(({ code, id }) => {
-    const [svg, setSvg] = useState("");
-    const [error, setError] = useState(null);
-    const containerRef = useRef(null);
-
-    useEffect(() => {
-      let mounted = true;
-      const render = async () => {
-        try {
-          mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
-          const { svg: rendered } = await mermaid.render(`mermaid-${id}`, code);
-          if (mounted) {
-            setSvg(rendered);
-            setError(null);
-          }
-        } catch (err) {
-          if (mounted) setError(err.message);
-        }
-      };
-      render();
-      return () => {
-        mounted = false;
-      };
-    }, [code, id]);
-
-    useEffect(() => {
-      if (svg && containerRef.current) containerRef.current.innerHTML = svg;
-    }, [svg]);
-
-    if (error)
-      return (
-        <div className="mermaid-error">Error rendering diagram: {error}</div>
-      );
-    return <div ref={containerRef} className="mermaid-container" />;
-  }, []);
-
-  const CodeRenderer = useCallback(
-    ({ inline, children = [], className, ...props }) => {
-      const isMermaid =
-        className && /^language-mermaid/.test(className.toLowerCase());
-      const code = children
-        ? getCodeString(props.node.children)
-        : children[0] || "";
-
-      if (isMermaid) {
-        mermaidIdRef.current = mermaidCounterRef.current++;
-        return (
-          <MermaidRenderer
-            code={code}
-            id={mermaidIdRef.current}
-            key={mermaidIdRef.current}
-          />
-        );
-      }
-      return <code className={className}>{children}</code>;
-    },
-    [MermaidRenderer],
   );
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -497,9 +570,9 @@ export default function MarkdownEditor({ user }) {
         </TooltipProvider>
         );
       },
-      code: CodeRenderer,
+      preview: renderPreview,
     }),
-    [CodeRenderer],
+    [],
   );
 
   const memoizedCommands = useMemo(
@@ -568,22 +641,28 @@ export default function MarkdownEditor({ user }) {
 
   return (
     <div ref={shell} className="flex h-full min-h-[20rem] flex-col">
-      <MDEditor
-        className="MDEditor"
-        value={value}
-        onChange={setValue}
-        textareaProps={{ placeholder: "Please enter Markdown text…" }}
-        preview={previewMode}
-        commands={memoizedCommands}
-        extraCommands={memoizedExtraCommands}
-        components={memoizedComponents}
-        visibleDragbar={false}
-        previewOptions={{ components: { code: CodeRenderer, img: PreviewImage } }}
-        enableScroll={false}
-      />
+      <PreviewText.Provider value={previewText}>
+        <MDEditor
+          className="MDEditor"
+          value={value}
+          onChange={setValue}
+          textareaProps={{ placeholder: "Please enter Markdown text…" }}
+          preview={previewMode}
+          commands={memoizedCommands}
+          extraCommands={memoizedExtraCommands}
+          components={memoizedComponents}
+          visibleDragbar={false}
+          highlightEnable={false}
+          enableScroll={false}
+        />
+      </PreviewText.Provider>
 
       <div className="flex items-center justify-center gap-2 mt-3">
-        {user?.profiles?.github ? (
+        {!me || (me.username && !user) ? (
+          <Button type="button" className="mx-auto" variant="secondary" disabled>
+            {profileFailed ? "Reload to generate README" : <Spinner />}
+          </Button>
+        ) : user?.profiles?.github ? (
           <Button
             onClick={() => {
               setValue(generateGitHubReadme(user));

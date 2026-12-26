@@ -19,7 +19,7 @@ export default async function sitemap() {
 
   const staticRoutes = [
     { url: base, changeFrequency: "monthly", priority: 1 },
-    ...menuItems.top.map((item) => ({
+    ...menuItems.top.filter((item) => item.path !== "/resume").map((item) => ({
       url: `${base}${item.path}`,
       changeFrequency: "monthly",
       priority: 0.7,

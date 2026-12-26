@@ -1,4 +1,4 @@
-import { BookOpen, Braces, FileText, SquareDashedBottomCode } from "lucide-react";
+import { BookOpen, Braces, FileText, FileUser, SquareDashedBottomCode } from "lucide-react";
 
 export const menuItems = {
   top: [
@@ -14,6 +14,7 @@ export const menuItems = {
       path: "/markdown-editor",
       icon: <FileText size={20} />,
     },
+    { name: "Resume", path: "/resume", icon: <FileUser size={20} /> },
     // { name: "Tasks", path: "/tasks", icon: <ListTodo size={20} /> },
   ],
   bottom: [{ name: "My Profile", path: "/users" }],

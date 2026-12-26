@@ -1,0 +1,37 @@
+.resume-sheet { font-family: var(--font-resume), Carlito, Calibri, Arial, sans-serif; }
+
+/* The editor is one screen only where both sides sit next to each other. */
+@media (max-width: 1023px) { .tool-shell:has(.resume-sheet) { height: auto; } }
+
+/* Download PDF = the browser's print dialog. Only the sheet is printed. */
+@media print {
+  @page { size: A4; margin: 0; }
+
+  html, body:has(.resume-sheet) { background: #fff !important; }
+  body:has(.resume-sheet)::before,
+  body:has(.resume-sheet)::after,
+  body:has(.resume-sheet) header.site-nav,
+  body:has(.resume-sheet) [data-sonner-toaster],
+  body:has(.resume-sheet) section[aria-label^="Notifications"] { display: none !important; }
+
+  body:has(.resume-sheet) div:has(.resume-sheet) {
+    display: block !important;
+    position: static !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+
+  .resume-pages { width: auto !important; zoom: 1 !important; }
+  .resume-page {
+    /* A hair under A4, so rounding never adds a blank page. */
+    height: 296.6mm !important;
+    box-shadow: none !important;
+    break-after: page;
+  }
+  div:last-child > .resume-page { break-after: auto; }
+}

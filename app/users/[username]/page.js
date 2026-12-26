@@ -1,6 +1,7 @@
 // app/users/[username]/page.js
 import { getUserByEmail, getUserByUsername } from "@/action/user";
 import { auth } from "@/auth";
+import prisma from "@/lib/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import EducationSection from "@/components/profile/sections/EducationSection";
 import SkillsSection from "@/components/profile/sections/SkillsSection";
 import FooterCta from "@/components/profile/FooterCta";
 import { buildProfileJsonLd } from "@/lib/buildProfileJsonLd";
+import { resumeHref } from "@/lib/resume/client";
 import "@/app/landing.css";
 
 export async function generateMetadata({ params }) {
@@ -96,9 +98,13 @@ export default async function UserPage({ params }) {
 
   // Parallel fetch: don't wait for auth before starting the profile lookup.
   const session = await auth();
-  const [viewer, user] = await Promise.all([
+  const [viewer, user, shared] = await Promise.all([
     getUserByEmail(session?.user?.email),
     getUserByUsername(username),
+    // The resume the owner chose to show, if any. A failure only hides the button.
+    prisma.resume
+      .findFirst({ where: { user: { username }, onPortfolio: true, shareId: { not: null } }, select: { id: true, shareId: true } })
+      .catch(() => null),
   ]);
 
   if (!user) notFound();
@@ -155,6 +161,8 @@ export default async function UserPage({ params }) {
       <ProfileHero
         user={user}
         isOwner={isOwner}
+        // The owner goes to the editor; visitors get the read-only public page.
+        resumeHref={shared && (isOwner ? resumeHref(shared.id) : `/r/${shared.shareId}`)}
         isCreator={user.username === process.env.MY_USERNAME}
       />
 

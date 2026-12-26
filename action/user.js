@@ -1,4 +1,5 @@
 // action/user.js
+import { cache } from "react";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import {
@@ -51,6 +52,7 @@ function normalizeSectionOrder(order) {
 // `undefined`) instead of registering as "changed" for no real reason.
 function isSameExperience(existing, incoming) {
   return (
+    (existing.company_url || "") === (incoming.company_url || "") &&
     existing.start === incoming.start &&
     (existing.end || "Present") === (incoming.end || "Present") &&
     (existing.about || "") === (incoming.about || "") &&
@@ -168,7 +170,8 @@ function getDuplicateKeyError(data) {
 
 // ── Read helpers ──────────────────────────────────────────────────────────────
 
-export async function getUserByEmail(email, throwable = false) {
+// cache(): the navbar and the page share one lookup per request.
+export const getUserByEmail = cache(async function getUserByEmail(email, throwable = false) {
   if (!email?.trim()) return null;
   try {
     const cached = await handleRedisOperation("get", `email:${email}`);
@@ -190,9 +193,10 @@ export async function getUserByEmail(email, throwable = false) {
       null,
     );
   }
-}
+});
 
-export async function getUserByUsername(username, throwable = false) {
+// cache(): the navbar and the page share one lookup per request.
+export const getUserByUsername = cache(async function getUserByUsername(username, throwable = false) {
   if (!username?.trim()) return null;
   try {
     const cacheEmail = await handleRedisOperation(
@@ -220,7 +224,7 @@ export async function getUserByUsername(username, throwable = false) {
       null,
     );
   }
-}
+});
 
 // ── Mutations ─────────────────────────────────────────────────────────────────
 

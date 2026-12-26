@@ -8,7 +8,7 @@ export default function EducationSection({ id, index, education, noBorder }) {
       index={index}
       title="Education"
     >
-      <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
+      <div className="mx-auto grid max-w-2xl gap-y-10">
         {education.map((item) => (
           <div
             key={item.id}

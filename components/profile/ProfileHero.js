@@ -6,7 +6,7 @@ import { resolveUrl } from "@/utils";
 
 const link = "border-b border-bronze pb-1";
 
-export default function ProfileHero({ user, isOwner, isCreator }) {
+export default function ProfileHero({ user, isOwner, isCreator, resumeHref }) {
   const name = [user.firstname, user.lastname].filter(Boolean).join(" ") || user.username;
   const current = user.experience?.find((e) => !e.end || e.end === "Present");
 
@@ -27,6 +27,9 @@ export default function ProfileHero({ user, isOwner, isCreator }) {
               {profiles[k].name}
             </Link>
           ))}
+          {resumeHref && (
+            <Link href={resumeHref} target={isOwner ? undefined : "_blank"} className={`${link} text-bronze-text`}>Resume</Link>
+          )}
           {isOwner ? (
             <Link href={`/users/${user.username}/edit`} className={`${link} text-bronze-text`}>Edit portfolio</Link>
           ) : (

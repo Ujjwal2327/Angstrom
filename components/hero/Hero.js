@@ -67,6 +67,17 @@ export default async function Hero() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-[1200px] px-5 pt-36 text-center">
+        <span className="diamond" />
+        <h2 className="mt-5 text-4xl sm:text-6xl">Your resume, already started</h2>
+        <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          It’s built from your portfolio. Keep a version for each job, tailor one with any AI, and download it as a PDF.
+        </p>
+        <Link href={signedIn ? "/resume" : "/sign-in"} className={`${buttonVariants({ size: "lg" })} mt-8`}>
+          Build your resume
+        </Link>
+      </section>
+
       <section className="landing-band mt-36 px-5 pt-32 pb-10 text-center">
         <h2 className="text-5xl sm:text-7xl lg:text-[7rem]">
           {mine ? "Your page is live." : "Claim your name."}

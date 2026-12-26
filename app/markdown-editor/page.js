@@ -1,6 +1,4 @@
-import MarkdownEditor from "@/components/MarkdownEditor/MarkdownEditor";
-import { auth } from "@/auth";
-import { getUserByEmail } from "@/action/user";
+import MarkdownEditor from "@/components/MarkdownEditor/MarkdownEditorLoader";
 
 import ToolShell from "@/components/ToolHeader";
 
@@ -11,12 +9,10 @@ export function generateMetadata() {
   };
 }
 
-export default async function MarkdownEditorPage() {
-  const session = await auth();
-  const user = await getUserByEmail(session?.user?.email);
+export default function MarkdownEditorPage() {
   return (
     <ToolShell fit title="Markdown Editor" text="Write with a live preview, or generate your GitHub README.">
-      <MarkdownEditor user={user} />
+      <MarkdownEditor />
     </ToolShell>
   );
 }

@@ -1,21 +1,19 @@
 // components/profile/ProjectCard.js
 "use client";
 
+import Loader from "@/components/ui/Loader";
 import { skillLabel } from "@/lib/skillLabel";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Github, ArrowUpRight } from "lucide-react";
+import { Github, ExternalLink } from "lucide-react";
 
-// Asymmetric 12-col span cycling every 4 cards
-const SPAN_PATTERN = [
-  "sm:col-span-7",
-  "sm:col-span-5",
-  "sm:col-span-5",
-  "sm:col-span-7",
-];
+// Slightly uneven widths, cycling every 4 cards. Each takes off half the gap.
+const LARGE = "sm:w-[calc(54%-0.625rem)]";
+const SMALL = "sm:w-[calc(46%-0.625rem)]";
+const WIDTH_PATTERN = [LARGE, SMALL, SMALL, LARGE];
 
-export default function ProjectCard({ project, index, wide }) {
+export default function ProjectCard({ project, index, wide, centered }) {
   // Resolved on the server by lib/projectPreview.js. `urls` is a list of
   // images to try in order (the live site's own preview image or a
   // screenshot first, then GitHub's repo card).
@@ -70,7 +68,7 @@ export default function ProjectCard({ project, index, wide }) {
   return (
     <article
       ref={cardRef}
-      className={`group relative col-span-12 ${wide ? "sm:col-span-12" : SPAN_PATTERN[index % 4]} flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition duration-500 ease-silk hover:-translate-y-1 hover:shadow-lift`}
+      className={`group relative w-full ${wide ? "" : centered ? SMALL : WIDTH_PATTERN[index % 4]} flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition duration-500 ease-silk hover:-translate-y-1 hover:shadow-lift`}
     >
       {/* Preview image area */}
       <Link
@@ -82,7 +80,7 @@ export default function ProjectCard({ project, index, wide }) {
       >
         {/* Skeleton shimmer while image loads */}
         {imgState === "loading" && src && (
-          <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-muted via-muted/60 to-muted bg-[length:200%_100%]" />
+          <Loader className="absolute inset-0" />
         )}
 
         {src && imgState !== "failed" ? (
@@ -155,15 +153,17 @@ export default function ProjectCard({ project, index, wide }) {
 
           {/* Action links */}
           <div className="flex gap-1.5 flex-shrink-0 ml-auto">
-            <Link
-              href={project.code_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-sand"
-              aria-label={`${project.name} source code on GitHub`}
-            >
-              <Github size={13} />
-            </Link>
+            {project.code_url && (
+              <Link
+                href={project.code_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-sand"
+                aria-label={`${project.name} source code on GitHub`}
+              >
+                <Github size={13} />
+              </Link>
+            )}
             {hasLiveUrl && (
               <Link
                 href={project.live_url}
@@ -172,7 +172,7 @@ export default function ProjectCard({ project, index, wide }) {
                 className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-sand"
                 aria-label={`${project.name} live demo`}
               >
-                <ArrowUpRight size={13} />
+                <ExternalLink size={13} />
               </Link>
             )}
           </div>

@@ -1,10 +1,13 @@
 import { z } from "zod";
 
+const isUrl = (value) => z.string().url().safeParse(value).success;
+
 export const projectSchema = z
   .object({
     order: z.number(),
     name: z.string().trim().min(1, { message: "Project name is required" }),
-    code_url: z.string().trim().url({ message: "Invalid URL" }),
+    // Empty when the code is private.
+    code_url: z.string().trim().refine((v) => !v || isUrl(v), { message: "Invalid URL" }),
     image: z.string().regex(/^(\/api\/image\/[a-z0-9]+)?$/i).optional(),
     live_url: z.string().trim().optional(),
     // Optional grouping label (e.g. "Client Work", "Independent") — see
@@ -28,6 +31,10 @@ export const projectSchema = z
       .string()
       .trim()
       .min(1, { message: "Project description is required" }),
+  })
+  .refine((data) => data.code_url || isUrl(data.live_url), {
+    path: ["code_url"],
+    message: "Add a live link or a code link",
   })
   .transform((data) => {
     const filteredSkills = (data.skills || []).filter(

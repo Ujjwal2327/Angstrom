@@ -16,7 +16,7 @@ import Text from "@tiptap/extension-text";
 import BulletList from "@tiptap/extension-bullet-list";
 import ListItem from "@tiptap/extension-list-item";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import { all, createLowlight } from "lowlight";
+import { common, createLowlight } from "lowlight";
 import Blockquote from "@tiptap/extension-blockquote";
 import Heading from "@tiptap/extension-heading";
 import Bold from "@tiptap/extension-bold";
@@ -44,7 +44,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-const lowlight = createLowlight(all);
+const lowlight = createLowlight(common);
 
 export default function Tiptap({ desc, onChange }) {
   const editor = useEditor({

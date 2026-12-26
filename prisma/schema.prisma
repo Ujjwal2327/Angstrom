@@ -42,6 +42,7 @@ model User {
   experience   Experience[]
   highlights   Highlight[]
   images       Image[]
+  resumes      Resume[]
 }
 
 model Project {
@@ -103,6 +104,8 @@ model Experience {
   id       Int     @id @default(autoincrement())
   order    Int
   company  String
+  // The company's website. Optional.
+  company_url String?
   position String
   start    String
   end      String? @default("Present")
@@ -131,6 +134,25 @@ model Image {
   data      Bytes
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// One saved resume version. `data` is a self-contained copy (see
+// lib/resume/schema.js), so later portfolio edits never change a saved resume.
+model Resume {
+  id             String   @id @default(cuid())
+  userId         Int
+  name           String
+  data           Json
+  jobDescription String?
+  // Set only while the resume is public; its address is /r/<shareId>.
+  shareId        String?  @unique
+  // The one public resume linked from the portfolio.
+  onPortfolio    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

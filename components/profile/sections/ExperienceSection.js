@@ -15,6 +15,7 @@
 // --dot is that distance: where the title's centre line falls. It is larger
 // below `sm` because the date line sits above the title there.
 import SectionShell from "@/components/profile/SectionShell";
+import { ExternalLink } from "lucide-react";
 
 export default function ExperienceSection({ id, index, experience, noBorder }) {
   const last = experience.length - 1;
@@ -85,7 +86,20 @@ export default function ExperienceSection({ id, index, experience, noBorder }) {
                   {item.company && (
                     <span className="text-muted-foreground font-normal">
                       {" "}
-                      · {item.company}
+                      ·{" "}
+                      {item.company_url ? (
+                        <a
+                          href={item.company_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-bronze/50 underline-offset-4 transition-colors hover:text-foreground"
+                        >
+                          {item.company}
+                          <ExternalLink aria-hidden className="ml-1.5 inline size-[0.7em] align-baseline" />
+                        </a>
+                      ) : (
+                        item.company
+                      )}
                     </span>
                   )}
                 </h3>

@@ -14,12 +14,12 @@ import ProjectsSection from "./sections/ProjectsSection";
 import EducationSection from "./sections/EducationSection";
 import FormSectionShell from "./shared/FormSectionShell";
 import AiImportDialog from "./shared/AiImportDialog";
+import ResumePicker from "./shared/ResumePicker";
 import { getFormDefaultValues } from "./shared/getFormDefaultValues";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
-import useStore from "@/stores/useStore";
 import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
 import { CheckCircle } from "lucide-react";
@@ -38,9 +38,8 @@ const comparable = (v) => {
   );
 };
 
-export default function ProfileForm({ user, previews }) {
+export default function ProfileForm({ user, previews, resumes }) {
   const [loading, setLoading] = useState(false);
-  const { setUser } = useStore();
   const router = useRouter();
 
   const form = useForm({
@@ -94,7 +93,6 @@ export default function ProfileForm({ user, previews }) {
       });
       const data = await readJson(response);
       if (data.user) {
-        setUser(data.user);
         toast.success("Portfolio saved.", {
           icon: <CheckCircle className="text-success" size={16} />,
         });
@@ -257,6 +255,14 @@ export default function ProfileForm({ user, previews }) {
             move={moveEducation}
             control={control}
           />
+        </FormSectionShell>
+
+        <FormSectionShell
+          index="09"
+          title="resume"
+          description="Pick the resume your portfolio’s Resume button opens. The one you pick gets a public link, so anyone can see everything on it, including your email and phone number. This saves right away. A resume you switch away from stays public until you turn that off with its share button."
+        >
+          <ResumePicker resumes={resumes} />
         </FormSectionShell>
 
         {changed && (

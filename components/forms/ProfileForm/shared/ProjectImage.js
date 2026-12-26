@@ -1,4 +1,5 @@
 "use client";
+import Spinner from "@/components/ui/Spinner";
 import { useEffect, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -55,9 +56,9 @@ export default function ProjectImage({ index, previews }) {
           <img src={src} alt="Project preview" referrerPolicy="no-referrer" onError={() => setAttempt((a) => a + 1)} className="size-full object-cover object-top" />
         ) : (
           <span className="px-4">
-            {current?.busy
-              ? "Loading preview. A screenshot can take up to a minute."
-              : current
+            {current?.busy ? (
+              <Spinner className="text-2xl" />
+            ) : current
                 ? "No automatic preview found. Upload your own."
                 : "Add a GitHub or live link to see the preview"}
           </span>

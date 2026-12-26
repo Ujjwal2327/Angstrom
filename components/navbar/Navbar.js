@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Sheet,
   SheetClose,
@@ -10,40 +12,41 @@ import HeaderNav from "./HeaderNav";
 import CommandPalette from "./CommandPalette";
 import AccountMenu from "./AccountMenu";
 import { Menu } from "lucide-react";
-import { auth } from "@/auth";
-import { getUserByEmail } from "@/action/user";
-import { Suspense } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { refreshMe, useMe } from "@/stores/useStore";
 import Logo from "../Logo";
+import Spinner from "@/components/ui/Spinner";
 import ThemeToggle, { ThemeSwitch } from "./ThemeToggle";
 
-// Resolves the signed-in person's username on the server (Redis-cached via
-// getUserByEmail) so the desktop account control renders in its final form,
-// with no client fetch. Wrapped in Suspense below so a cold cache lookup
-// never holds up the rest of the header.
-async function HeaderAccount({ session }) {
-  const email = session?.user?.email;
-  if (!email) return <AccountMenu state="signed-out" />;
+// Pages where signing in or out, registering or renaming happens. The navbar
+// stays mounted between pages, so it asks again after leaving one of these.
+const CHANGES_ACCOUNT = /^\/(sign-in|sign-out|register)$|\/edit$/;
 
-  const user = await getUserByEmail(email);
-  if (!user?.username) return <AccountMenu state="unregistered" />;
+function HeaderAccount({ me }) {
+  if (!me) return <div className="hidden lg:flex h-8 w-20 items-center justify-center"><Spinner /></div>;
+  if (!me.signedIn) return <AccountMenu state="signed-out" />;
+  if (!me.username) return <AccountMenu state="unregistered" />;
 
   const name =
-    [user.firstname, user.lastname].filter(Boolean).join(" ").trim() ||
-    user.username;
+    [me.firstname, me.lastname].filter(Boolean).join(" ").trim() || me.username;
 
   return (
-    <AccountMenu
-      state="member"
-      username={user.username}
-      pic={user.pic}
-      name={name}
-    />
+    <AccountMenu state="member" username={me.username} pic={me.pic} name={name} />
   );
 }
 
-export default async function Navbar() {
-  const session = await auth();
+export default function Navbar() {
+  const me = useMe();
+  const pathname = usePathname();
+  const previous = useRef(pathname);
+
+  useEffect(() => {
+    const from = previous.current;
+    previous.current = pathname;
+    if (from !== pathname && (CHANGES_ACCOUNT.test(from) || me?.failed)) refreshMe();
+  }, [pathname, me]);
 
   return (
     <header className="site-nav fixed top-0 inset-x-0 z-50 h-14 glass border-b border-border/50">
@@ -65,17 +68,13 @@ export default async function Navbar() {
 
         {/* Right — command palette, GitHub link, account (lg+), menu (<lg) */}
         <div className="flex items-center gap-3">
-          <CommandPalette signedIn={Boolean(session?.user?.email)} />
+          <CommandPalette signedIn={Boolean(me?.signedIn)} />
           <div className="hidden lg:block">
             <ThemeToggle />
           </div>
 
           {/* Desktop: sign in / avatar menu. Hidden below lg. */}
-          <Suspense
-            fallback={<div className="hidden lg:block h-8 w-20" aria-hidden />}
-          >
-            <HeaderAccount session={session} />
-          </Suspense>
+          <HeaderAccount me={me} />
 
           {/* Below lg only: the header has no room for tool links or the
               account control there, so everything lives in this sheet. */}
@@ -116,13 +115,11 @@ export default async function Navbar() {
 
                 {/* Bottom: auth actions */}
                 <div className="border-t border-border/60 px-3 py-3">
-                  <Suspense
-                    fallback={
-                      <div className="h-10 rounded-md bg-muted/30 animate-pulse" />
-                    }
-                  >
-                    <BottomMenuItemsList session={session} />
-                  </Suspense>
+                  {me ? (
+                    <BottomMenuItemsList me={me} />
+                  ) : (
+                    <div className="flex h-10 items-center justify-center"><Spinner /></div>
+                  )}
                 </div>
               </div>
             </SheetContent>

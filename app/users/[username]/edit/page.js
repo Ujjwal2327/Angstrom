@@ -7,6 +7,7 @@ import Link from "next/link";
 import SectionRail from "@/components/forms/ProfileForm/shared/SectionRail";
 import { attachProjectPreviews } from "@/lib/projectPreview";
 import { redirect } from "next/navigation";
+import { listResumes } from "@/lib/resume/server";
 
 export async function generateMetadata({ params }) {
   const { username } = await params;
@@ -30,6 +31,25 @@ export default async function UserEditPage({ params }) {
   // after signing in as the right user. redirect() sends a temporary
   // redirect that is never cached.
   if (username !== user?.username) redirect(`/users/${rawUsername}`);
+
+  // Only what the resume picker shows. A failure only affects that section.
+  const resumesPromise = listResumes(user)
+    .then((list) =>
+      list.map(({ id, name, data, shareId, onPortfolio, updatedAt }) => ({
+        id,
+        name,
+        shareId,
+        onPortfolio,
+        headline: data.header.headline,
+        updatedAt: updatedAt.toISOString(),
+      })),
+    )
+    .catch(() => null);
+
+  const [resumes, projects] = await Promise.all([
+    resumesPromise,
+    attachProjectPreviews(user.projects ?? []),
+  ]);
 
   return (
     // BUGFIX: this was `-m-10`, which cancels the parent layout's `p-10` on
@@ -56,8 +76,9 @@ export default async function UserEditPage({ params }) {
         <div className="min-w-0">
           <ProfileForm
             user={user}
+            resumes={resumes}
             previews={Object.fromEntries(
-              (await attachProjectPreviews(user.projects ?? [])).map((p) => [
+              projects.map((p) => [
                 `${p.code_url}|${p.live_url}`,
                 p.preview.urls.filter((u) => u !== p.image),
               ]),

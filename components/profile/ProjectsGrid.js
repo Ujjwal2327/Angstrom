@@ -66,14 +66,16 @@ export default function ProjectsGrid({ projects }) {
         </div>
       )}
 
-      <div className="grid grid-cols-12 gap-4 sm:gap-5 min-w-0">
+      <div className="flex flex-wrap justify-center gap-4 sm:gap-5 min-w-0">
         {visibleProjects.map((project, i) => (
           <ProjectCard
             key={project.id}
             project={project}
             index={i}
-            // An odd last card takes the full row instead of leaving a gap.
-            wide={i === visibleProjects.length - 1 && visibleProjects.length % 2 === 1}
+            // A single project takes the full row. A leftover last card (the
+            // weakest one) stays small and sits in the middle.
+            wide={visibleProjects.length === 1}
+            centered={visibleProjects.length > 1 && i === visibleProjects.length - 1 && visibleProjects.length % 2 === 1}
           />
         ))}
       </div>

@@ -70,6 +70,18 @@ function ExperienceRow({ item, index, control, remove }) {
           <DragHandle attributes={attributes} listeners={listeners} />
         </div>
       </div>
+      <FormField
+        control={control}
+        name={`experience.${index}.company_url`}
+        render={({ field }) => (
+          <FormItem>
+            <FormControl>
+              <Input {...field} placeholder="Company website (optional)" className={fieldInputClass} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
       <div className="flex flex-col sm:flex-row gap-4">
         <FormField
           control={control}
@@ -157,6 +169,7 @@ export default function ExperienceSection({
           append({
             order: fields.length,
             company: "",
+            company_url: "",
             position: "",
             start: "",
             end: "",

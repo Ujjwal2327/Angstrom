@@ -1,4 +1,5 @@
 "use client";
+import Spinner from "@/components/ui/Spinner";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export default function ImageUpload({ maxWidth, onUpload, children }) {
   return (
     <Button asChild size="sm" variant="secondary">
       <label>
-        {busy ? "Uploading…" : children}
+        {busy ? <Spinner /> : children}
         <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={pick} />
       </label>
     </Button>

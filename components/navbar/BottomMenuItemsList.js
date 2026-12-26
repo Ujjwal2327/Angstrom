@@ -4,39 +4,19 @@ import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { default_user_pic, menuItems } from "@/constants.js";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-import useStore from "@/stores/useStore";
-import { toast } from "sonner";
 import { extractFirstLetters, resolveUrl } from "@/utils";
-import { readJson } from "@/lib/readJson";
 import { SheetClose } from "@/components/ui/sheet";
 import { LogOut, UserCircle } from "lucide-react";
 import { FaGoogle } from "react-icons/fa";
 
-export default function BottomMenuItemsList({ session }) {
+export default function BottomMenuItemsList({ me: user }) {
   const pathname = usePathname();
-  const { user, setUser } = useStore();
-
-  useEffect(() => {
-    const getUser = async () => {
-      try {
-        const response = await fetch("/api/user");
-        const data = await readJson(response);
-        if (data.user) setUser(data.user);
-        else if (data.error) throw new Error(data.error);
-      } catch (error) {
-        toast.error(error.message);
-      }
-    };
-    if (session?.user?.email && !user) getUser();
-    else if (!session) setUser(null);
-  }, [session, user, setUser]);
 
   const fullname =
     [user?.firstname, user?.lastname].filter(Boolean).join(" ").trim() ||
     user?.username;
 
-  if (!session?.user?.email) {
+  if (!user.signedIn) {
     return (
       <SheetClose asChild>
         <Link

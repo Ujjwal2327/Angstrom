@@ -364,3 +364,4 @@ body::after {
 .loader-mark::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--border); border-top-color: var(--bronze); animation: loader-turn 0.9s cubic-bezier(.5,.15,.5,.85) infinite; }
 .loader-mark::after { content: ""; position: absolute; inset: 18px; background: var(--bronze); transform: rotate(45deg); }
 @keyframes loader-turn { to { rotate: 360deg; } }
+.loader-ring { display: inline-block; flex-shrink: 0; width: 1.1em; height: 1.1em; border-radius: 50%; border: 1.5px solid color-mix(in oklab, currentColor 22%, transparent); border-top-color: var(--bronze); animation: loader-turn 0.9s cubic-bezier(.5,.15,.5,.85) infinite; }

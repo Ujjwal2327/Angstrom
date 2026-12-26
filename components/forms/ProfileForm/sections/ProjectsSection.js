@@ -72,7 +72,7 @@ function ProjectRow({ item, index, control, remove, skills, previews }) {
               <FormControl>
                 <Input
                   {...field}
-                  placeholder="Github Link *"
+                  placeholder="GitHub link (leave empty if private)"
                   className={fieldInputClass}
                 />
               </FormControl>

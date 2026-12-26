@@ -88,10 +88,19 @@ const initialInputJson = {
   },
 };
 
-// Whole-segment match, so selecting "user.id" does not also pull in
-// "user.identity".
-const isSameOrDescendant = (p, path) =>
-  p === path || p.startsWith(`${path}.`) || p.startsWith(`${path}[`);
+// Every selected path plus all its ancestors, built once per selection so each
+// node is a single lookup. Cuts only at "." and "[", so selecting "user.id"
+// does not also pull in "user.identity".
+function pathsWithAncestors(selected) {
+  const set = new Set();
+  for (const path of Object.keys(selected)) {
+    set.add(path);
+    for (let i = 0; i < path.length; i++) {
+      if (path[i] === "." || path[i] === "[") set.add(path.slice(0, i));
+    }
+  }
+  return set;
+}
 
 // Browsers word JSON.parse errors differently. Chrome and Node usually say
 // "... at position 12", Firefox says "... at line 3 column 5 ...", Safari
@@ -445,6 +454,11 @@ export default function JsonSlicer() {
     setExpandedNodes({}); // Empty object means no nodes are expanded
   }, []);
 
+  const included = useMemo(
+    () => pathsWithAncestors(selectedFields),
+    [selectedFields],
+  );
+
   // Generates the filtered JSON based on selected fields
   // This is the core function that creates the output JSON
   const generateFilteredJson = useCallback(
@@ -471,12 +485,8 @@ export default function JsonSlicer() {
         const filteredArray = data
           .map((item, index) => {
             const newPath = `${path}[${index}]`;
-            // Check if this item or any of its children are selected
-            const childExists = Object.keys(selectedFields).some((p) =>
-              isSameOrDescendant(p, newPath),
-            );
-
-            if (selectedFields[newPath] || childExists) {
+            // This item or one of its children is selected
+            if (included.has(newPath)) {
               // Recursively process the item
               return generateFilteredJson(item, newPath);
             }
@@ -491,19 +501,15 @@ export default function JsonSlicer() {
       const result = {};
       for (const key of Object.keys(data)) {
         const newPath = path ? `${path}.${key}` : key;
-        // Check if this property or any of its children are selected
-        const childExists = Object.keys(selectedFields).some((p) =>
-          isSameOrDescendant(p, newPath),
-        );
-
-        if (selectedFields[newPath] || childExists) {
+        // This property or one of its children is selected
+        if (included.has(newPath)) {
           // Include the property and recursively process its value
           result[key] = generateFilteredJson(data[key], newPath);
         }
       }
       return result;
     },
-    [selectedFields, isTopLevelArray],
+    [selectedFields, included, isTopLevelArray],
   );
 
   // Copies the filtered JSON to clipboard
@@ -668,6 +674,12 @@ export default function JsonSlicer() {
     ],
   );
 
+  // Typing in the input box must not rebuild the whole tree.
+  const tree = useMemo(
+    () => (parsedJson !== null ? renderJsonTree(parsedJson) : null),
+    [renderJsonTree, parsedJson],
+  );
+
   // Memoize the filtered JSON result to avoid unnecessary recalculations
   const filteredJsonResult = useMemo(
     () => JSON.stringify(generateFilteredJson(parsedJson), null, 4),
@@ -748,7 +760,7 @@ export default function JsonSlicer() {
             </Button>
           </div>
           <div className="w-full h-80 sm:h-auto sm:min-h-0 sm:flex-1 espresso-panel overflow-auto rounded-xl py-3 pr-3">
-            {parsedJson !== null && renderJsonTree(parsedJson)}
+            {tree}
           </div>
         </div>
         {/* Arrows for visual flow */}
