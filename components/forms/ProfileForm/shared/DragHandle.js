@@ -41,7 +41,7 @@ export default function DragHandle({ attributes, listeners, className = "" }) {
       type="button"
       {...attributes}
       {...listeners}
-      className={`flex items-center justify-center w-8 h-8 border border-border cursor-grab active:cursor-grabbing touch-none text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors ${className}`}
+      className={`flex items-center justify-center w-8 h-8 rounded-lg border border-border cursor-grab active:cursor-grabbing touch-none text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors ${className}`}
       aria-label="drag to reorder"
     >
       <GripVertical className="w-4 h-4" />

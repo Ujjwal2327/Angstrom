@@ -35,7 +35,7 @@ export default function HighlightsSection({ control }) {
                 {field(`highlights.${i}.${key}`, (f) => <Input {...f} placeholder={examples[i % 3][key]} aria-label={name} className={cls} />)}
               </div>
             ))}
-            {field(`highlights.${i}.description`, (f) => <Textarea {...f} placeholder={examples[i % 3].description} aria-label="Description" />)}
+            {field(`highlights.${i}.description`, (f) => <Textarea {...f} placeholder={examples[i % 3].description} aria-label="Description" className="resize-none" />)}
             <div className="flex gap-2">
               {i > 0 && <Button type="button" size="sm" variant="ghost" onClick={() => move(i, i - 1)}>Move earlier</Button>}
               <Button type="button" size="sm" variant="ghost" onClick={() => remove(i)}>Remove</Button>

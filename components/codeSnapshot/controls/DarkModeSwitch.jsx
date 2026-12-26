@@ -8,7 +8,7 @@ export default function DarkModeSwitch() {
   return (
     <div>
       <label className="block mb-2 text-xs font-medium text-muted-foreground">
-        DarkMode
+        Dark mode
       </label>
       <Switch
         aria-label="Dark mode"

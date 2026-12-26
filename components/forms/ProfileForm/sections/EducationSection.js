@@ -176,7 +176,7 @@ export default function EducationSection({
         }
         aria-label="add education"
       >
-        Add Education
+        Add education
       </Button>
     </div>
   );

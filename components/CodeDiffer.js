@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Settings } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -134,10 +134,10 @@ export default function CodeDiffer({
               </button>
             </DialogTrigger>
             <DialogContent>
-              <h3 className="font-bold">Editor Settings</h3>
+              <DialogTitle>Editor settings</DialogTitle>
               <div className="flex flex-col gap-y-2">
                 <div className="flex items-center justify-between h-10">
-                  <label>Wrappable:</label>
+                  <label>Wrap lines</label>
                   <Switch
                     checked={differSettings.isWrappable}
                     onCheckedChange={(value) =>
@@ -146,7 +146,7 @@ export default function CodeDiffer({
                   />
                 </div>
                 <div className="flex items-center justify-between">
-                  <label>Font Size:</label>
+                  <label>Font size</label>
                   <Select
                     value={differSettings.fontSize}
                     onValueChange={(value) => handleChange("fontSize", value)}
@@ -164,7 +164,7 @@ export default function CodeDiffer({
                   </Select>
                 </div>
                 <div className="flex items-center justify-between">
-                  <label>Font Family:</label>
+                  <label>Font</label>
                   <Select
                     value={differSettings.fontFamily}
                     onValueChange={(value) => handleChange("fontFamily", value)}
@@ -189,7 +189,7 @@ export default function CodeDiffer({
                   </Select>
                 </div>
                 <div className="flex items-center justify-between">
-                  <label>Theme:</label>
+                  <label>Theme</label>
                   <Select
                     value={differSettings.theme}
                     onValueChange={(value) => handleChange("theme", value)}
@@ -198,18 +198,16 @@ export default function CodeDiffer({
                       <SelectValue placeholder={differSettings.theme} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectContent>
                         {themes.map((theme) => (
                           <SelectItem key={theme} value={theme}>
                             {theme}
                           </SelectItem>
                         ))}
-                      </SelectContent>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex items-center justify-between">
-                  <label>Tab Size:</label>
+                  <label>Tab size</label>
                   <Select
                     value={differSettings.tabSize}
                     onValueChange={(value) => handleChange("tabSize", value)}
@@ -245,6 +243,13 @@ export default function CodeDiffer({
               {label}
             </button>
           ))}
+        </div>
+      )}
+
+      {!narrow && (
+        <div className="grid grid-cols-2 px-4 text-sm text-muted-foreground">
+          <span>Original</span>
+          <span className="pl-4">Changed (paste or type on either side)</span>
         </div>
       )}
 

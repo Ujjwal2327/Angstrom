@@ -5,31 +5,29 @@ import { useEffect, useRef, useState } from "react";
 
 export default function DotNav({ sections }) {
   const [activeId, setActiveId] = useState(sections[0]?.id);
-  const observerRef = useRef(null);
   const listRef = useRef(null);
 
+  // The active tab is the last section whose top has passed the upper third.
+  // Read from the scroll position, so jumping back to the top resets it.
   useEffect(() => {
     if (sections.length === 0) return;
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length === 0) return;
-        // Pick the topmost visible section
-        const topMost = visible.reduce((a, b) =>
-          a.boundingClientRect.top < b.boundingClientRect.top ? a : b,
-        );
-        setActiveId(topMost.target.id);
-      },
-      { rootMargin: "-20% 0px -65% 0px", threshold: 0 },
-    );
-
-    sections.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observerRef.current.observe(el);
-    });
-
-    return () => observerRef.current?.disconnect();
+    const update = () => {
+      const atEnd =
+        innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      let current = sections[0].id;
+      for (const { id } of sections) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && (atEnd || top < innerHeight / 3)) current = id;
+      }
+      setActiveId(current);
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    return () => {
+      removeEventListener("scroll", update);
+      removeEventListener("resize", update);
+    };
   }, [sections]);
 
   // If the active tab is cut off, slide the bar so it sits in the middle.

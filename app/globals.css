@@ -63,6 +63,15 @@
   --radius: 1rem;
 }
 
+:root,
+.dark {
+  --page-glow:
+    radial-gradient(1000px 520px at 12% 0%, var(--glow-1) 0%, transparent 70%),
+    radial-gradient(900px 800px at 100% 55%, var(--glow-2) 0%, transparent 70%);
+  /* Side inset shared by the floating navbar and the tool pages. */
+  --edge: clamp(0.75rem, 5vw, 5rem);
+}
+
 .dark {
   --background: #14120f;
   --foreground: #f1ebdd;
@@ -187,11 +196,17 @@
 
   body {
     @apply bg-background text-foreground font-sans font-normal antialiased;
-    background-image:
-      radial-gradient(1000px 520px at 12% 0%, var(--glow-1) 0%, transparent 70%),
-      radial-gradient(900px 800px at 100% 55%, var(--glow-2) 0%, transparent 70%);
-    background-repeat: no-repeat;
     font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  /* Its own fixed layer, so scrolling never has to repaint the glow. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--page-glow) no-repeat;
   }
 
   h1,
@@ -268,8 +283,8 @@
 /* Floating pill navigation. */
 header.site-nav {
   top: 1rem;
-  left: clamp(0.75rem, 5vw, 5rem);
-  right: clamp(0.75rem, 5vw, 5rem);
+  left: var(--edge);
+  right: var(--edge);
   height: 60px;
   border-radius: 0.625rem;
   background: var(--card);
@@ -287,7 +302,7 @@ header.site-nav :is(a, button) {
 
 
 /* Tool pages fit the window */
-.tool-shell { display: flex; flex-direction: column; height: calc(100dvh - 7rem); margin-bottom: -1.5rem; }
+.tool-shell { display: flex; flex-direction: column; height: calc(100dvh - 7rem); margin-bottom: -1.5rem; margin-inline: calc(var(--edge) - 2.5rem); }
 @media (max-width: 640px) { .tool-shell:not(.tool-shell-fit) { height: auto; } }
 .espresso-panel { background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
 [data-color-mode="light"] .MDEditor, [data-color-mode="light"] .MDEditor .wmde-markdown {
@@ -331,15 +346,17 @@ html[data-pointer] :is(button, a, [role="combobox"], [role="menuitem"], [tabinde
   --tw-ring-offset-shadow: 0 0 #0000 !important;
 }
 
-/* Stop page content showing through the gap above the floating navbar. */
-header.site-nav::before {
+/* Stop page content showing through the gap above the floating navbar. This
+   repaints the same background, clipped to the gap, so there is no seam. It
+   can't live on the header, whose backdrop blur breaks fixed backgrounds. */
+body::after {
   content: "";
-  position: absolute;
-  left: -100vw;
-  right: -100vw;
-  bottom: calc(100% + 1px);
-  height: 1.25rem;
-  background: var(--background);
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--page-glow) no-repeat, var(--background);
+  clip-path: inset(0 0 calc(100% - 1rem) 0);
 }
 
 /* A thin gold ring that turns around a small diamond. */

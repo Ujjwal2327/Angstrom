@@ -199,22 +199,31 @@ export const categorizedSkills = {
       "claude": {},
       "claude code": {},
       "chatgpt": {},
+      "openai": {},
       "codex": {},
+      "gemini": {},
       "cursor": {},
       "github copilot": {},
       "windsurf": {},
       "v0": {},
       "perplexity": {},
       "ollama": {},
-      "n8n": {},
       "vscode": {},
+      postman: {
+        icon: `${skillIconBaseUrl}software/postman.svg`,
+        url: "https://postman.com",
+      },
+      git: {
+        icon: `${skillIconBaseUrl}other/git.svg`,
+        url: "https://git-scm.com/",
+      },
+      "ffmpeg": {},
+      "yt-dlp": {},
     },
     title: "Tools",
   },
   ai_ml: {
     skills: {
-      "openai": {},
-      "gemini": {},
       opencv: {
         icon: `${skillIconBaseUrl}ai_ml/opencv.svg`,
         url: "https://opencv.org/",
@@ -231,16 +240,12 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}ai_ml/scikit_learn.svg`,
         url: "https://scikit-learn.org/",
       },
-      seaborn: {
-        icon: `${skillIconBaseUrl}ai_ml/seaborn.svg`,
-        url: "https://seaborn.pydata.org/",
-      },
       tensorflow: {
         icon: `${skillIconBaseUrl}ai_ml/tensorflow.svg`,
         url: "https://www.tensorflow.org",
       },
     },
-    title: "AI/ML",
+    title: "AI & ML",
   },
   automation: {
     skills: {
@@ -252,6 +257,7 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}automation/zapier.svg`,
         url: "https://zapier.com",
       },
+      "n8n": {},
     },
     title: "Automation",
   },
@@ -259,7 +265,6 @@ export const categorizedSkills = {
     skills: {
       "supabase": {},
       "convex": {},
-      "vercel": {},
       amplify: {
         icon: `${skillIconBaseUrl}baas/amplify.svg`,
         url: "https://aws.amazon.com/amplify/",
@@ -271,10 +276,6 @@ export const categorizedSkills = {
       firebase: {
         icon: `${skillIconBaseUrl}baas/firebase.svg`,
         url: "https://firebase.google.com/",
-      },
-      heroku: {
-        icon: `${skillIconBaseUrl}baas/heroku.svg`,
-        url: "https://heroku.com",
       },
     },
     title: "Backend as a Service (BaaS)",
@@ -296,10 +297,6 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}backend_dev/graphql.svg`,
         url: "https://graphql.org",
       },
-      hadoop: {
-        icon: `${skillIconBaseUrl}backend_dev/hadoop.svg`,
-        url: "https://hadoop.apache.org/",
-      },
       kafka: {
         icon: `${skillIconBaseUrl}backend_dev/kafka.svg`,
         url: "https://kafka.apache.org/",
@@ -308,25 +305,13 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}backend_dev/nestjs.svg`,
         url: "https://nestjs.com/",
       },
-      nginx: {
-        icon: `${skillIconBaseUrl}backend_dev/nginx.svg`,
-        url: "https://www.nginx.com",
-      },
       nodejs: {
         icon: `${skillIconBaseUrl}backend_dev/nodejs.svg`,
         url: "https://nodejs.org",
       },
-      openresty: {
-        icon: `${skillIconBaseUrl}backend_dev/openresty.svg`,
-        url: "https://openresty.org/",
-      },
       rabbitmq: {
         icon: `${skillIconBaseUrl}backend_dev/rabbitmq.svg`,
         url: "https://www.rabbitmq.com",
-      },
-      solr: {
-        icon: `${skillIconBaseUrl}backend_dev/solr.svg`,
-        url: "https://lucene.apache.org/solr/",
       },
       spring: {
         icon: `${skillIconBaseUrl}backend_dev/spring.svg`,
@@ -335,6 +320,34 @@ export const categorizedSkills = {
       springboot: {
         icon: `${skillIconBaseUrl}backend_dev/springboot.svg`,
         url: "https://spring.io/projects/spring-boot/",
+      },
+      codeigniter: {
+        icon: `${skillIconBaseUrl}framework/codeigniter.svg`,
+        url: "https://codeigniter.com",
+      },
+      django: {
+        icon: `${skillIconBaseUrl}framework/django.svg`,
+        url: "https://www.djangoproject.com/",
+      },
+      dotnet: {
+        icon: `${skillIconBaseUrl}framework/dotnet.svg`,
+        url: "https://dotnet.microsoft.com/",
+      },
+      flask: {
+        icon: `${skillIconBaseUrl}framework/flask.svg`,
+        url: "https://flask.palletsprojects.com/",
+      },
+      laravel: {
+        icon: `${skillIconBaseUrl}framework/laravel.svg`,
+        url: "https://laravel.com/",
+      },
+      rails: {
+        icon: `${skillIconBaseUrl}framework/rails.svg`,
+        url: "https://rubyonrails.org",
+      },
+      symfony: {
+        icon: `${skillIconBaseUrl}framework/symfony.svg`,
+        url: "https://symfony.com",
       },
     },
     title: "Backend Development",
@@ -360,6 +373,10 @@ export const categorizedSkills = {
       kibana: {
         icon: `${skillIconBaseUrl}data_visualization/kibana.svg`,
         url: "https://www.elastic.co/kibana",
+      },
+      seaborn: {
+        icon: `${skillIconBaseUrl}ai_ml/seaborn.svg`,
+        url: "https://seaborn.pydata.org/",
       },
     },
     title: "Data Visualization",
@@ -422,6 +439,14 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}database/sqlite.svg`,
         url: "https://www.sqlite.org/",
       },
+      hadoop: {
+        icon: `${skillIconBaseUrl}backend_dev/hadoop.svg`,
+        url: "https://hadoop.apache.org/",
+      },
+      solr: {
+        icon: `${skillIconBaseUrl}backend_dev/solr.svg`,
+        url: "https://lucene.apache.org/solr/",
+      },
     },
     title: "Database",
   },
@@ -434,10 +459,6 @@ export const categorizedSkills = {
       azure: {
         icon: `${skillIconBaseUrl}devops/azure.svg`,
         url: "https://azure.microsoft.com/en-in/",
-      },
-      bash: {
-        icon: `${skillIconBaseUrl}devops/bash.svg`,
-        url: "https://www.gnu.org/software/bash/",
       },
       circleci: {
         icon: `${skillIconBaseUrl}devops/circleci.svg`,
@@ -467,49 +488,25 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}devops/vagrant.svg`,
         url: "https://www.vagrantup.com/",
       },
-    },
-    title: "Devops",
-  },
-  framework: {
-    skills: {
-      codeigniter: {
-        icon: `${skillIconBaseUrl}framework/codeigniter.svg`,
-        url: "https://codeigniter.com",
+      "vercel": {},
+      heroku: {
+        icon: `${skillIconBaseUrl}baas/heroku.svg`,
+        url: "https://heroku.com",
       },
-      django: {
-        icon: `${skillIconBaseUrl}framework/django.svg`,
-        url: "https://www.djangoproject.com/",
+      nginx: {
+        icon: `${skillIconBaseUrl}backend_dev/nginx.svg`,
+        url: "https://www.nginx.com",
       },
-      dotnet: {
-        icon: `${skillIconBaseUrl}framework/dotnet.svg`,
-        url: "https://dotnet.microsoft.com/",
+      openresty: {
+        icon: `${skillIconBaseUrl}backend_dev/openresty.svg`,
+        url: "https://openresty.org/",
       },
-      electron: {
-        icon: `${skillIconBaseUrl}framework/electron.svg`,
-        url: "https://www.electronjs.org",
-      },
-      flask: {
-        icon: `${skillIconBaseUrl}framework/flask.svg`,
-        url: "https://flask.palletsprojects.com/",
-      },
-      laravel: {
-        icon: `${skillIconBaseUrl}framework/laravel.svg`,
-        url: "https://laravel.com/",
-      },
-      quasar: {
-        icon: `${skillIconBaseUrl}framework/quasar.svg`,
-        url: "https://quasar.dev/",
-      },
-      rails: {
-        icon: `${skillIconBaseUrl}framework/rails.svg`,
-        url: "https://rubyonrails.org",
-      },
-      symfony: {
-        icon: `${skillIconBaseUrl}framework/symfony.svg`,
-        url: "https://symfony.com",
+      linux: {
+        icon: `${skillIconBaseUrl}other/linux.svg`,
+        url: "https://www.linux.org/",
       },
     },
-    title: "Framework",
+    title: "DevOps & Cloud",
   },
   frontend_dev: {
     skills: {
@@ -615,6 +612,26 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}frontend_dev/wxwidgets.svg`,
         url: "https://www.wxwidgets.org/",
       },
+      electron: {
+        icon: `${skillIconBaseUrl}framework/electron.svg`,
+        url: "https://www.electronjs.org",
+      },
+      quasar: {
+        icon: `${skillIconBaseUrl}framework/quasar.svg`,
+        url: "https://quasar.dev/",
+      },
+      nextjs: {
+        icon: `${skillIconBaseUrl}static_site_generator/nextjs.svg`,
+        url: "https://nextjs.org/",
+      },
+      nuxtjs: {
+        icon: `${skillIconBaseUrl}static_site_generator/nuxtjs.svg`,
+        url: "https://nuxtjs.org/",
+      },
+      sapper: {
+        icon: `${skillIconBaseUrl}static_site_generator/sapper.svg`,
+        url: "https://sapper.svelte.dev/",
+      },
     },
     title: "Frontend Development",
   },
@@ -717,6 +734,23 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}language/typescript.svg`,
         url: "https://www.typescriptlang.org/",
       },
+      bash: {
+        icon: `${skillIconBaseUrl}devops/bash.svg`,
+        url: "https://www.gnu.org/software/bash/",
+      },
+      matlab: {
+        icon: `${skillIconBaseUrl}software/matlab.svg`,
+        url: "https://www.mathworks.com/",
+      },
+      dart: {
+        icon: `${skillIconBaseUrl}mobile_dev/dart.svg`,
+        url: "https://dart.dev",
+      },
+      kotlin: {
+        icon: `${skillIconBaseUrl}mobile_dev/kotlin.svg`,
+        url: "https://kotlinlang.org",
+      },
+      "webassembly": {},
     },
     title: "Programming Languages",
   },
@@ -730,10 +764,6 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}mobile_dev/apachecordova.svg`,
         url: "https://cordova.apache.org/",
       },
-      dart: {
-        icon: `${skillIconBaseUrl}mobile_dev/dart.svg`,
-        url: "https://dart.dev",
-      },
       flutter: {
         icon: `${skillIconBaseUrl}mobile_dev/flutter.svg`,
         url: "https://flutter.dev",
@@ -741,10 +771,6 @@ export const categorizedSkills = {
       ionic: {
         icon: `${skillIconBaseUrl}mobile_dev/ionic.svg`,
         url: "https://ionicframework.com",
-      },
-      kotlin: {
-        icon: `${skillIconBaseUrl}mobile_dev/kotlin.svg`,
-        url: "https://kotlinlang.org",
       },
       nativescript: {
         icon: `${skillIconBaseUrl}mobile_dev/nativescript.svg`,
@@ -763,20 +789,9 @@ export const categorizedSkills = {
   },
   other: {
     skills: {
-      "ffmpeg": {},
-      "webassembly": {},
-      "yt-dlp": {},
       arduino: {
         icon: `${skillIconBaseUrl}other/arduino.svg`,
         url: "https://www.arduino.cc/",
-      },
-      git: {
-        icon: `${skillIconBaseUrl}other/git.svg`,
-        url: "https://git-scm.com/",
-      },
-      linux: {
-        icon: `${skillIconBaseUrl}other/linux.svg`,
-        url: "https://www.linux.org/",
       },
     },
     title: "Other",
@@ -803,17 +818,9 @@ export const categorizedSkills = {
         icon: `${skillIconBaseUrl}software/invision.svg`,
         url: "https://www.invisionapp.com/",
       },
-      matlab: {
-        icon: `${skillIconBaseUrl}software/matlab.svg`,
-        url: "https://www.mathworks.com/",
-      },
       photoshop: {
         icon: `${skillIconBaseUrl}software/photoshop.svg`,
         url: "https://www.photoshop.com/en",
-      },
-      postman: {
-        icon: `${skillIconBaseUrl}software/postman.svg`,
-        url: "https://postman.com",
       },
       sketch: {
         icon: `${skillIconBaseUrl}software/sketch.svg`,
@@ -824,7 +831,7 @@ export const categorizedSkills = {
         url: "https://adobexdplatform.com/",
       },
     },
-    title: "Software",
+    title: "Design",
   },
   static_site_generator: {
     skills: {
@@ -855,18 +862,6 @@ export const categorizedSkills = {
       middleman: {
         icon: `${skillIconBaseUrl}static_site_generator/middleman.svg`,
         url: "https://middlemanapp.com/",
-      },
-      nextjs: {
-        icon: `${skillIconBaseUrl}static_site_generator/nextjs.svg`,
-        url: "https://nextjs.org/",
-      },
-      nuxtjs: {
-        icon: `${skillIconBaseUrl}static_site_generator/nuxtjs.svg`,
-        url: "https://nuxtjs.org/",
-      },
-      sapper: {
-        icon: `${skillIconBaseUrl}static_site_generator/sapper.svg`,
-        url: "https://sapper.svelte.dev/",
       },
       scully: {
         icon: `${skillIconBaseUrl}static_site_generator/scully.svg`,

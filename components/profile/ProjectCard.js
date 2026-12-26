@@ -1,6 +1,8 @@
 // components/profile/ProjectCard.js
 "use client";
 
+import { skillLabel } from "@/lib/skillLabel";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Github, ArrowUpRight } from "lucide-react";
@@ -13,7 +15,7 @@ const SPAN_PATTERN = [
   "sm:col-span-7",
 ];
 
-export default function ProjectCard({ project, index }) {
+export default function ProjectCard({ project, index, wide }) {
   // Resolved on the server by lib/projectPreview.js. `urls` is a list of
   // images to try in order (the live site's own preview image or a
   // screenshot first, then GitHub's repo card).
@@ -68,7 +70,7 @@ export default function ProjectCard({ project, index }) {
   return (
     <article
       ref={cardRef}
-      className={`group relative col-span-12 ${SPAN_PATTERN[index % 4]} flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition duration-500 ease-silk hover:-translate-y-1 hover:shadow-lift`}
+      className={`group relative col-span-12 ${wide ? "sm:col-span-12" : SPAN_PATTERN[index % 4]} flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition duration-500 ease-silk hover:-translate-y-1 hover:shadow-lift`}
     >
       {/* Preview image area */}
       <Link
@@ -76,7 +78,7 @@ export default function ProjectCard({ project, index }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Open ${project.name} ${hasLiveUrl ? "live site" : "repository"}`}
-        className="relative block w-full aspect-video rounded-none overflow-hidden border-b border-border bg-muted"
+        className={`relative block w-full aspect-video ${wide ? "sm:aspect-[21/9]" : "sm:aspect-auto sm:h-72 lg:h-80"} rounded-none overflow-hidden border-b border-border bg-muted`}
       >
         {/* Skeleton shimmer while image loads */}
         {imgState === "loading" && src && (
@@ -105,7 +107,8 @@ export default function ProjectCard({ project, index }) {
           </>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-            <span className="text-xs">preview unavailable</span>
+            <span className="diamond opacity-60" />
+            <span className="text-sm">Preview unavailable</span>
           </div>
         )}
 
@@ -128,13 +131,13 @@ export default function ProjectCard({ project, index }) {
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 mt-4 pt-4 border-t border-border/60">
           {/* Skill tags */}
           {project.skills?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 min-w-0">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 min-w-0">
               {project.skills.slice(0, allSkills ? undefined : 5).map((skill) => (
                 <span
                   key={skill}
                   className="text-xs text-muted-foreground"
                 >
-                  {skill}
+                  {skillLabel(skill)}
                 </span>
               ))}
               {project.skills.length > 5 && (

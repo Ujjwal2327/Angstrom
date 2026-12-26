@@ -68,7 +68,13 @@ export default function ProjectsGrid({ projects }) {
 
       <div className="grid grid-cols-12 gap-4 sm:gap-5 min-w-0">
         {visibleProjects.map((project, i) => (
-          <ProjectCard key={project.id} project={project} index={i} />
+          <ProjectCard
+            key={project.id}
+            project={project}
+            index={i}
+            // An odd last card takes the full row instead of leaving a gap.
+            wide={i === visibleProjects.length - 1 && visibleProjects.length % 2 === 1}
+          />
         ))}
       </div>
     </div>

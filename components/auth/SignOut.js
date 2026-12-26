@@ -18,7 +18,7 @@ export default function SignOut({ isFull }) {
         aria-label="Sign out of Angstrom"
       >
         <LogOut size={15} className="flex-shrink-0" />
-        Sign Out
+        Sign out
       </Button>
     </form>
   );

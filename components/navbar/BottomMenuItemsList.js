@@ -102,7 +102,7 @@ export default function BottomMenuItemsList({ session }) {
           aria-label="Sign out"
         >
           <LogOut size={15} />
-          Sign Out
+          Sign out
         </Link>
       </SheetClose>
     </div>

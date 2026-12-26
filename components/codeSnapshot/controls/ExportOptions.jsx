@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import useStore from "../store";
 import { useHotkeys } from "react-hotkeys-hook";
 import { toBase64 } from "@/utils";
+import { useEffect, useState } from "react";
 
 export default function ExportOptions({ targetRef }) {
   const { getEffectiveSettings } = useStore();
@@ -103,10 +104,16 @@ export default function ExportOptions({ targetRef }) {
     }
   };
 
-  useHotkeys("ctrl+c", copyImage);
-  useHotkeys("ctrl+shift+c", copyLink);
-  useHotkeys("ctrl+s", (e) => saveImage(e, title, "PNG"));
-  useHotkeys("ctrl+shift+s", (e) => saveImage(e, title, "SVG"));
+  // Show the keys this computer actually uses.
+  const [mod, setMod] = useState("Ctrl ");
+  useEffect(() => {
+    if (/Mac|iPhone|iPad/i.test(navigator.platform)) setMod("⌘ ");
+  }, []);
+
+  useHotkeys("mod+c", copyImage);
+  useHotkeys("mod+shift+c", copyLink);
+  useHotkeys("mod+s", (e) => saveImage(e, title, "PNG"));
+  useHotkeys("mod+shift+s", (e) => saveImage(e, title, "SVG"));
 
   return (
     <DropdownMenu>
@@ -119,13 +126,13 @@ export default function ExportOptions({ targetRef }) {
       <DropdownMenuContent>
         <DropdownMenuItem className="gap-2" onClick={copyImage}>
           <ImageIcon size={20} />
-          Copy Image
-          <DropdownMenuShortcut>⌘ C</DropdownMenuShortcut>
+          Copy image
+          <DropdownMenuShortcut>{mod}C</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuItem className="gap-2" onClick={copyLink}>
           <LinkIcon size={20} />
-          Copy Link
-          <DropdownMenuShortcut>⌘ ⇧ C</DropdownMenuShortcut>
+          Copy link
+          <DropdownMenuShortcut>{mod}⇧ C</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -134,7 +141,7 @@ export default function ExportOptions({ targetRef }) {
         >
           <Download size={20} />
           Save as PNG
-          <DropdownMenuShortcut>⌘ S</DropdownMenuShortcut>
+          <DropdownMenuShortcut>{mod}S</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuItem
           className="gap-2"
@@ -142,7 +149,7 @@ export default function ExportOptions({ targetRef }) {
         >
           <Download size={20} />
           Save as SVG
-          <DropdownMenuShortcut>⌘ ⇧ S</DropdownMenuShortcut>
+          <DropdownMenuShortcut>{mod}⇧ S</DropdownMenuShortcut>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

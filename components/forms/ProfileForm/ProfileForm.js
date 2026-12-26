@@ -260,7 +260,8 @@ export default function ProfileForm({ user, previews }) {
         </FormSectionShell>
 
         {changed && (
-        <div className="surface-glass sticky bottom-0 z-20 mt-10 flex justify-end gap-3 border-t border-border py-4">
+        <div className="sticky bottom-4 z-20 mt-10 flex items-center justify-end gap-3 rounded-xl border border-border bg-card/95 p-3 shadow-float backdrop-blur">
+          <span className="mr-auto pl-2 text-sm text-muted-foreground">Unsaved changes</span>
           <Button type="button" variant="ghost" disabled={loading} onClick={() => form.reset()}>
             Discard
           </Button>

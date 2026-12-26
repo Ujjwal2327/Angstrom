@@ -592,7 +592,7 @@ export default function MarkdownEditor({ user }) {
             type="button"
             aria-label="Generate GitHub README"
             className="mx-auto"
-            variant={theme === "light" ? "default" : "secondary"}
+            variant="secondary"
           >
             Generate GitHub README
             <WandSparkles size={15} className="ml-2" />
@@ -603,7 +603,7 @@ export default function MarkdownEditor({ user }) {
             type="button"
             aria-label="Add GitHub Username to generate README"
             className="mx-auto"
-            variant={theme === "light" ? "default" : "secondary"}
+            variant="secondary"
           >
             Add GitHub Username
             <Send size={15} className="ml-2" />
@@ -614,7 +614,7 @@ export default function MarkdownEditor({ user }) {
             type="button"
             aria-label="Sign in to generate GitHub README"
             className="mx-auto"
-            variant={theme === "light" ? "default" : "secondary"}
+            variant="secondary"
           >
             Sign in to Generate README
             <Send size={15} className="ml-2" />

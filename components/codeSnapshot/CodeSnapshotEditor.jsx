@@ -67,7 +67,7 @@ export default function CodeSnapshotEditor({ scale }) {
             }).value
           }
           style={{
-            fontFamily: fonts[fontStyle]?.name,
+            fontFamily: `"${fonts[fontStyle]?.name}", var(--font-mono), monospace`,
             fontSize: fontSize || 18,
           }}
           textareaClassName="focus:outline-none"

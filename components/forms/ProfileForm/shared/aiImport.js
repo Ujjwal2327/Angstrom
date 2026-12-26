@@ -38,6 +38,18 @@ export function generateAiImportPrompt(user) {
 7. Order projects from strongest to weakest. The page shows them in groups of four where #1 and #4 get wide cards (then #5 and #8, and so on), so put the strongest at #1 and another strong one at #4.
 8. Tell me about anything broken or risky you notice, such as exposed keys or a dead live demo.
 
+## Highlights
+
+A highlight is a specific achievement that someone else could check: a contest rank or rating, a hackathon or competition placing, an award or scholarship, a certification, a publication, merged contributions to other people's projects, or a measured result (users, speed, money or time saved).
+
+- Every highlight needs proof: a page you actually opened, my resume, or my notes below. In your note, say where each one came from.
+- These are NOT highlights: skills or tools I use, job titles, a description of a project, a degree or school marks already under education, raw activity (repo, commit or follower counts, streaks) unless it is clearly exceptional, and praise like "fast learner".
+- "figure" is only the number or rank ("1850+", "1st", "Top 5%"), copied exactly from the source. Never estimate, round up or turn a guess into a number. Leave it blank if there is none.
+- "label" is the kind of achievement, "title" says what the figure is, and "description" is one sentence of context that doesn't just repeat them.
+- Length limits: label 60, figure 20, title 80, description 300 characters. At most 9, strongest first; 3 good ones are better than 9 weak ones.
+- Check my current highlights the same way. Fix what's wrong, drop what isn't a real achievement, and tell me why. If you can't verify one that I wrote, keep it unchanged and say so.
+- If nothing qualifies, leave the "highlights" field out. Never invent one to fill the space.
+
 If I ask for a follow-up change, change only what I asked for and keep the rest word for word.
 
 ## How to write
@@ -67,7 +79,7 @@ ${FENCE}json
   "pic": "string",
   "about": "one or two short first-person sentences",
   "highlights": [
-    { "label": "short category", "figure": "optional, e.g. Top 10", "title": "required", "description": "one sentence" }
+    { "label": "e.g. Hackathons", "figure": "optional, e.g. 1st", "title": "required", "description": "one sentence" }
   ],
   "profiles": { "platform": "handle only, never a URL" },
   "skills": ["1-30 characters each"],
@@ -162,6 +174,21 @@ function normalizeSkills(arr) {
     .map((s) => s.trim().slice(0, 30));
 }
 
+// Same limits as formSchema, so an import can never block saving. Entries
+// without a title are dropped, since the form requires one.
+function normalizeHighlights(arr) {
+  const cut = (v, max) => toStr(v).trim().slice(0, max);
+  return toArr(arr)
+    .map((h) => ({
+      label: cut(h?.label, 60),
+      figure: cut(h?.figure, 20),
+      title: cut(h?.title, 80),
+      description: cut(h?.description, 300),
+    }))
+    .filter((h) => h.title)
+    .slice(0, 9);
+}
+
 function normalizeProfiles(obj) {
   if (!obj || typeof obj !== "object") return {};
   return Object.keys(knownProfiles).reduce((acc, key) => {
@@ -224,13 +251,9 @@ export function normalizeAiResult(raw, currentValues, realEmail) {
     firstname: toStr(r.firstname, currentValues.firstname),
     lastname: toStr(r.lastname, currentValues.lastname),
     about: toStr(r.about, currentValues.about),
-    highlights: Array.isArray(r.highlights)
-      ? r.highlights.slice(0, 9).map((h) => ({
-          label: toStr(h?.label),
-          figure: toStr(h?.figure),
-          title: toStr(h?.title),
-          description: toStr(h?.description),
-        }))
+    // An empty reply keeps what's there rather than wiping it.
+    highlights: normalizeHighlights(r.highlights).length
+      ? normalizeHighlights(r.highlights)
       : currentValues.highlights,
     profiles: r.profiles
       ? normalizeProfiles(r.profiles)

@@ -1,4 +1,5 @@
 // components/profile/sections/SkillsSection.js
+import { skillLabel } from "@/lib/skillLabel";
 import BrandIcon from "@/components/BrandIcon";
 import SectionShell from "@/components/profile/SectionShell";
 
@@ -8,14 +9,19 @@ import { skills as known } from "@/constants";
 const LARGE = 6;
 
 function Tiles({ items, large }) {
+  // On desktop, split small tiles into even rows (9 becomes 5 + 4, not 8 + 1).
+  const perRow = large ? 0 : Math.ceil(items.length / Math.ceil(items.length / 8));
   return (
-    <ul className="flex flex-wrap justify-center">
+    <ul
+      className={`mx-auto flex flex-wrap justify-center ${perRow ? "lg:max-w-[var(--row)]" : ""}`}
+      style={perRow ? { "--row": `${perRow * 145}px` } : undefined}
+    >
       {items.map((skill, i) => {
         const big = i < large;
         return (
-          <li key={skill} className={`-ml-px -mt-px flex flex-col items-center justify-center gap-3 border border-border ${big ? "h-40 w-1/2 sm:w-1/3 lg:w-1/6" : "h-28 w-1/3 sm:w-1/6 lg:w-[12.5%]"}`}>
+          <li key={skill} className={`-ml-px -mt-px flex flex-col items-center justify-center gap-3 border border-border ${big ? "h-40 w-1/2 sm:w-1/3 lg:w-1/6" : "h-28 w-1/3 sm:w-1/6 lg:w-[145px]"}`}>
             <BrandIcon name={skill} src={known[skill]?.icon} className={big ? "size-12" : "size-8"} />
-            <span className="max-w-full truncate px-2 text-sm">{skill}</span>
+            <span className="max-w-full truncate px-2 text-sm">{skillLabel(skill)}</span>
           </li>
         );
       })}

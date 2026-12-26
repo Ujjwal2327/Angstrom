@@ -153,23 +153,23 @@ export default function CodeSnapshot() {
       </div>
 
       {/* controls */}
-      <div className="flex flex-wrap gap-x-6 gap-y-4 fixed top-[5.25rem] left-3 right-3 sm:top-24 sm:left-10 sm:right-10 z-10 surface-glass items-center justify-center rounded-2xl border border-border p-2 shadow-float">
-        <div className="mx-auto flex w-full min-w-0 gap-x-4 gap-y-2 overflow-x-auto p-1 [scrollbar-width:none] [&>*]:shrink-0 [&_button[role=combobox]]:min-w-20 sm:w-auto sm:flex-wrap sm:justify-center sm:gap-x-5 sm:overflow-visible">
+      <div className="flex flex-wrap gap-x-6 gap-y-4 fixed top-[5.25rem] sm:top-24 z-10 surface-glass items-center justify-center rounded-2xl border border-border p-2 shadow-float" style={{ left: "var(--edge)", right: "var(--edge)" }}>
+        <div className="flex w-full min-w-0 gap-x-4 gap-y-2 overflow-x-auto p-1 [scrollbar-width:none] [&>*]:shrink-0 [&_button[role=combobox]]:min-w-20 sm:w-auto sm:flex-wrap sm:justify-center sm:gap-x-5 sm:overflow-visible">
           <ThemeSelect />
           <DarkModeSwitch />
           <BackgroundSwitch />
           <PaddingSelect />
           <LanguageSelect />
           <FontSelect />
-          {/* Sits with the settings, level with the bottom of the selects */}
-          <div className="self-end">
-            <ExportOptions targetRef={editorRef} />
-          </div>
+        </div>
+        {/* Outside the scrolling row, so it is never hidden or covering a setting */}
+        <div className="flex w-full justify-end px-1 sm:w-auto sm:self-end sm:pb-1 [&>button]:w-full sm:[&>button]:w-auto">
+          <ExportOptions targetRef={editorRef} />
         </div>
       </div>
 
       <div
-        className="transition-transform mt-36 sm:mt-44"
+        className="transition-transform mt-48 sm:mt-44"
         ref={containerRef}
         style={{
           transform: `scale(${scale})`,

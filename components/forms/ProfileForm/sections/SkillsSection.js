@@ -1,5 +1,6 @@
 // components/forms/ProfileForm/sections/SkillsSection.js
 
+import { skillLabel } from "@/lib/skillLabel";
 import BrandIcon from "@/components/BrandIcon";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +23,7 @@ const SkillItem = ({ skill, onClick }) => (
     aria-label={`add skill ${skill}`}
   >
     <BrandIcon name={skill} src={known[skill]?.icon} className="size-4" />
-    {skill}
+    {skillLabel(skill)}
   </div>
 );
 
@@ -40,7 +41,7 @@ function SortableSkillBadge({ skill, onRemove }) {
         <span {...attributes} {...listeners} className="inline-flex items-center gap-1.5">
         <GripVertical className="w-3 h-3 opacity-50" />
         <BrandIcon name={skill} src={known[skill]?.icon} className="size-4 [img&]:invert" />
-        {skill}
+        {skillLabel(skill)}
         </span>
         <button
           type="button"
@@ -94,7 +95,7 @@ export default function SkillsSection({
 
       return availableSkills.length ? (
         <div key={category} className="select-none">
-          <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground mb-2">
+          <p className="text-sm capitalize text-bronze-text mb-2">
             {title}
           </p>
           {availableSkills.map(([skill]) => (
@@ -135,8 +136,9 @@ export default function SkillsSection({
           </div>
         )}
       </div>
-      <ScrollArea className="h-[333px] border-y border-border p-4 relative pt-[4.5rem]">
-        <div className="p-4 absolute top-0 left-0 bg-background z-10 w-full flex justify-between gap-2 border-b border-border">
+      <div className="flex h-[333px] flex-col border-y border-border">
+        {/* Sits above the list, not on top of it, so nothing is ever hidden */}
+        <div className="flex shrink-0 gap-2 px-4 pt-4">
           <Input
             placeholder="Search a skill to add..."
             value={skillSearchQuery}
@@ -158,8 +160,10 @@ export default function SkillsSection({
             </Button>
           )}
         </div>
-        {filteredSkills}
-      </ScrollArea>
+        <ScrollArea className="min-h-0 flex-1 px-4 pt-4">
+          {filteredSkills}
+        </ScrollArea>
+      </div>
     </div>
   );
 }

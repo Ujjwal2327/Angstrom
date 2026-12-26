@@ -165,7 +165,7 @@ export default function ExperienceSection({
         }
         aria-label="add experience"
       >
-        Add Experience
+        Add experience
       </Button>
     </div>
   );

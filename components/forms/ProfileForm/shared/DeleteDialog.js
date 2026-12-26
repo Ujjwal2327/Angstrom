@@ -24,10 +24,9 @@ export function DeleteDialog({ category, deleteHandler }) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Are you absolutely sure?</DialogTitle>
+          <DialogTitle>Remove this {category.toLowerCase()}?</DialogTitle>
           <DialogDescription>
-            This action cannot be undone. This will permanently delete the{" "}
-            {category.toLowerCase()} from our servers.
+            It leaves the form now, and leaves your profile when you save.
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center gap-5">
@@ -47,7 +46,7 @@ export function DeleteDialog({ category, deleteHandler }) {
             className="flex-1"
             aria-label={`remove ${category.toLowerCase()}`}
           >
-            Delete {category}
+            Remove
           </Button>
         </div>
       </DialogContent>

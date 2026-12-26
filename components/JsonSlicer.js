@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
+import { toast } from "sonner";
 
 const initialInputJson = {
   testArray: [0, 1, 2, "three", true, false, null],
@@ -514,11 +515,13 @@ export default function JsonSlicer() {
       4,
     );
     // Use clipboard API to copy the text
-    navigator.clipboard.writeText(resultJson);
-    // Show feedback to user
-    setCopied(true);
-    // Reset the copied state after 2 seconds
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard
+      ?.writeText(resultJson)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => toast.error("Couldn't copy. Select the text and copy it."));
   }, [generateFilteredJson, parsedJson]);
 
   // Renders the interactive JSON tree with checkboxes and expand/collapse controls
@@ -723,7 +726,7 @@ export default function JsonSlicer() {
                 checked={bulkSelectionMode}
                 onCheckedChange={setBulkSelectionMode}
               />
-              <Label htmlFor="bulk-mode">Bulk Selection Mode</Label>
+              <Label htmlFor="bulk-mode">Bulk select</Label>
             </div>
           </div>
           <div className="flex justify-between">
@@ -733,7 +736,7 @@ export default function JsonSlicer() {
               onClick={expandAllNodes}
               className="text-xs"
             >
-              Expand All
+              Expand all
             </Button>
             <Button
               variant="outline"
@@ -741,10 +744,10 @@ export default function JsonSlicer() {
               onClick={collapseAllNodes}
               className="text-xs"
             >
-              Collapse All
+              Collapse all
             </Button>
           </div>
-          <div className="w-full h-80 sm:h-auto sm:min-h-0 sm:flex-1 overflow-auto border-y border-border py-2">
+          <div className="w-full h-80 sm:h-auto sm:min-h-0 sm:flex-1 espresso-panel overflow-auto rounded-xl py-3 pr-3">
             {parsedJson !== null && renderJsonTree(parsedJson)}
           </div>
         </div>

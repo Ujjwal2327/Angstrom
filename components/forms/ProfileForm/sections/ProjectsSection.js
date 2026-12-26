@@ -1,5 +1,8 @@
 // components/forms/ProfileForm/sections/ProjectsSection.js
 
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { skillLabel } from "@/lib/skillLabel";
 import { Button } from "@/components/ui/button";
 import {
   FormControl,
@@ -40,7 +43,7 @@ function ProjectRow({ item, index, control, remove, skills, previews }) {
           control={control}
           name={`projects.${index}.name`}
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="w-full">
               <FormControl>
                 <Input
                   {...field}
@@ -118,7 +121,7 @@ function ProjectRow({ item, index, control, remove, skills, previews }) {
         render={({ field }) => (
           <FormItem>
             <FormControl>
-              <ProjectSkills id={`project-skills-${item.id}`} skills={skills} field={field} />
+              <ProjectSkills id={`project-skills-${index}`} skills={skills} field={field} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -202,7 +205,7 @@ export default function ProjectsSection({
         }
         aria-label="add project"
       >
-        Add Project
+        Add project
       </Button>
     </div>
   );
@@ -214,7 +217,7 @@ function SelectedSkill({ skill, onRemove }) {
     <span ref={setNodeRef} style={style} className="inline-flex items-center gap-2 rounded-md bg-espresso px-3 py-1.5 text-sm text-espresso-foreground">
       <span {...attributes} {...listeners} className="inline-flex cursor-grab touch-none items-center gap-2">
         <BrandIcon name={skill} className="size-4" />
-        {skill}
+        {skillLabel(skill)}
       </span>
       <button type="button" onClick={onRemove} aria-label={`remove skill ${skill}`} className="cursor-pointer">×</button>
     </span>
@@ -222,26 +225,83 @@ function SelectedSkill({ skill, onRemove }) {
 }
 
 function ProjectSkills({ id, skills, field }) {
-  const rest = skills.filter((s) => !field.value.includes(s)).sort((a, b) => a.localeCompare(b));
+  // The unused skills stay hidden until asked for, to keep each project calm.
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const rest = skills
+    .filter((s) => !field.value.includes(s))
+    .sort((a, b) => a.localeCompare(b));
+  const needle = query.trim().toLowerCase();
+  const matches = rest.filter(
+    (s) => s.includes(needle) || skillLabel(s).toLowerCase().includes(needle),
+  );
+
+  const add = (s) => {
+    field.onChange([...field.value, s]);
+    setQuery("");
+  };
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+  };
+
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">Used in this project. Drag to reorder.</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <SortableList id={id} orientation="horizontal" items={field.value} onReorder={(a, b) => field.onChange(arrayMove(field.value, a, b))}>
           {field.value.map((s) => (
             <SelectedSkill key={s} skill={s} onRemove={() => field.onChange(field.value.filter((x) => x !== s))} />
           ))}
         </SortableList>
         {!field.value.length && <span className="text-sm text-destructive">No skills selected</span>}
-      </div>
-      <div className="flex max-h-40 flex-wrap gap-2 overflow-auto border-y border-border py-3">
-        {rest.map((s) => (
-          <button key={s} type="button" onClick={() => field.onChange([...field.value, s])} className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm">
-            <BrandIcon name={s} className="size-4" />
-            {s}
+        {(open || rest.length > 0) && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={open ? close : () => setOpen(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-input px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {!open && <Plus aria-hidden="true" className="size-3.5" />}
+            {open ? "Done" : "Add skills"}
           </button>
-        ))}
+        )}
+        {!skills.length && (
+          <span className="text-sm text-muted-foreground">Add skills in the Skills section first.</span>
+        )}
       </div>
+
+      {open && (
+        <div className="rounded-lg border border-border p-3">
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") close();
+              if (e.key !== "Enter") return;
+              e.preventDefault(); // don't submit the whole profile
+              if (needle && matches.length) add(matches[0]);
+            }}
+            placeholder="Search your skills…"
+            aria-label="Search your skills"
+            className={`${fieldInputClass} mb-3`}
+          />
+          <div className="flex max-h-40 flex-wrap gap-2 overflow-auto">
+            {matches.map((s) => (
+              <button key={s} type="button" onClick={() => add(s)} className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm transition-colors hover:bg-accent">
+                <BrandIcon name={s} className="size-4" />
+                {skillLabel(s)}
+              </button>
+            ))}
+            {!matches.length && (
+              <p className="text-sm text-muted-foreground">
+                {rest.length ? "No match." : "All your skills are added."}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

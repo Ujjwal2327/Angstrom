@@ -2,6 +2,8 @@
 import { getUserByEmail, getUserByUsername } from "@/action/user";
 import { auth } from "@/auth";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { capitalizeString } from "@/utils";
 import { defaultSectionOrder } from "@/constants";
 import ProfileHero from "@/components/profile/ProfileHero";
@@ -159,10 +161,19 @@ export default async function UserPage({ params }) {
       <DotNav sections={dotNavSections} />
 
       {visibleSections.length === 0 ? (
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 py-32 text-center">
-          <p className="font-mono text-xs text-muted-foreground/50 tracking-widest">
-            {"// nothing here yet"}
+        <div className="mx-auto max-w-md px-5 py-28 text-center">
+          <span className="diamond" />
+          <h2 className="mt-5 text-3xl sm:text-4xl">This page is just getting started</h2>
+          <p className="mt-3 text-muted-foreground">
+            {isOwner
+              ? "Add your work, experience and skills to fill it in."
+              : "Check back soon for projects and experience."}
           </p>
+          {isOwner && (
+            <Link href={`/users/${user.username}/edit`} className={`${buttonVariants()} mt-8`}>
+              Edit portfolio
+            </Link>
+          )}
         </div>
       ) : (
         visibleSections.map((id, i) =>
