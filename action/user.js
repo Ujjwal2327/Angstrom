@@ -1,6 +1,7 @@
 // action/user.js
 import { cache } from "react";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import prisma from "@/lib/db";
 import {
   handleRedisOperation,
@@ -379,9 +380,12 @@ export async function updateUser(data, throwable = false) {
     const used = [updatedUser.pic, ...updatedUser.projects.map((p) => p.image)]
       .filter((u) => u?.startsWith("/api/image/"))
       .map((u) => u.slice("/api/image/".length));
-    await prisma.image
-      .deleteMany({ where: { userId: user.id, id: { notIn: used }, createdAt: { lt: new Date(Date.now() - 86400000) } } })
-      .catch((e) => console.warn("Image cleanup failed:", e.message));
+    // Runs after the response, so saving does not wait for it.
+    after(() =>
+      prisma.image
+        .deleteMany({ where: { userId: user.id, id: { notIn: used }, createdAt: { lt: new Date(Date.now() - 86400000) } } })
+        .catch((e) => console.warn("Image cleanup failed:", e.message)),
+    );
 
     // Update cache and revalidate affected routes
     await updateUserCache(updatedUser, user.username);

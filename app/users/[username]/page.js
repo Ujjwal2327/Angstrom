@@ -1,7 +1,7 @@
 // app/users/[username]/page.js
 import { getUserByEmail, getUserByUsername } from "@/action/user";
 import { auth } from "@/auth";
-import prisma from "@/lib/db";
+import { getSharedResume } from "@/lib/resume/shared";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
@@ -98,13 +98,13 @@ export default async function UserPage({ params }) {
 
   // Parallel fetch: don't wait for auth before starting the profile lookup.
   const session = await auth();
-  const [viewer, user, shared] = await Promise.all([
+  const [viewer, [user, shared]] = await Promise.all([
     getUserByEmail(session?.user?.email),
-    getUserByUsername(username),
-    // The resume the owner chose to show, if any. A failure only hides the button.
-    prisma.resume
-      .findFirst({ where: { user: { username }, onPortfolio: true, shareId: { not: null } }, select: { id: true, shareId: true } })
-      .catch(() => null),
+    getUserByUsername(username).then(async (found) => [
+      found,
+      // The resume the owner chose to show, if any. A failure only hides the button.
+      found && (await getSharedResume(found.id).catch(() => null)),
+    ]),
   ]);
 
   if (!user) notFound();

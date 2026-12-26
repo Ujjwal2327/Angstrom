@@ -6,6 +6,8 @@ generator client {
   // deployments the native "library" engine gives better cold-start perf
   // and avoids a separate WASM fetch on each invocation.
   engineType = "library"
+  // Loads relations with one SQL join instead of one query per relation.
+  previewFeatures = ["relationJoins"]
 }
 
 // `url`       -> Supabase transaction pooler (port 6543, ?pgbouncer=true). The app.

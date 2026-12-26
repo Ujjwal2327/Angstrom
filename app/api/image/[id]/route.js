@@ -8,7 +8,7 @@ export async function GET(_request, { params }) {
     headers: {
       "Content-Type": "image/webp",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
     },
   });
 }

@@ -4,6 +4,7 @@ import prisma from "@/lib/db";
 import { resumeDataSchema, resumeName } from "@/lib/resume/schema";
 import { resumeFromPortfolio } from "@/lib/resume/fromPortfolio";
 import { reply, withUser } from "@/lib/resume/server";
+import { forgetSharedResume } from "@/lib/resume/shared";
 
 const updateSchema = z.object({
   name: resumeName,
@@ -51,10 +52,12 @@ export const PATCH = withUser(async (request, user, { id }) => {
     ...others.map((o) => prisma.resume.update({ where: { id: o.id }, data: { onPortfolio: false, updatedAt: o.updatedAt } })),
     prisma.resume.update({ where: { id }, data: { shareId, onPortfolio, updatedAt: resume.updatedAt } }),
   ]);
+  await forgetSharedResume(user.id);
   return reply({ shareId, onPortfolio });
 });
 
 export const DELETE = withUser(async (request, user, { id }) => {
   const { count } = await prisma.resume.deleteMany({ where: { id, userId: user.id } });
+  if (count) await forgetSharedResume(user.id);
   return count ? reply({ ok: true }) : notFound();
 });

@@ -7,10 +7,26 @@ import ClaimName from "./ClaimName";
 import "@/app/landing.css";
 
 const tools = [
-  ["Code Differ", "/code-differ", "Compare two versions side by side in a full editor."],
-  ["Code Snapshot", "/code-snapshot", "Turn code into a clean image or a shareable link."],
-  ["JSON Slicer", "/json-slicer", "Pick the fields you need and copy only those."],
-  ["Markdown Editor", "/markdown-editor", "Write with live preview and generate your GitHub README."],
+  [
+    "Code Differ",
+    "/code-differ",
+    "Compare two versions side by side in a full editor.",
+  ],
+  [
+    "Code Snapshot",
+    "/code-snapshot",
+    "Turn code into a clean image or a shareable link.",
+  ],
+  [
+    "JSON Slicer",
+    "/json-slicer",
+    "Pick the fields you need and copy only those.",
+  ],
+  [
+    "Markdown Editor",
+    "/markdown-editor",
+    "Write with live preview and generate your GitHub README.",
+  ],
 ];
 
 export default async function Hero() {
@@ -31,8 +47,8 @@ export default async function Hero() {
           <em className="text-bronze">as your code.</em>
         </h1>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-[1.375rem]">
-          Connect your repos and links, and publish a page that presents your work
-          the way it deserves. Four developer tools included.
+          Connect your repos and links, and publish a page that presents your
+          work the way it deserves. Four developer tools included.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <MagicButton
@@ -41,7 +57,10 @@ export default async function Hero() {
             position="right"
           />
           {example && !signedIn && (
-            <Link href={`/users/${example.username}`} className={buttonVariants({ variant: "secondary", size: "lg" })}>
+            <Link
+              href={`/users/${example.username}`}
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
+            >
               See an example
             </Link>
           )}
@@ -52,14 +71,25 @@ export default async function Hero() {
         <div className="mb-14 text-center">
           <span className="diamond" />
           <h2 className="mt-5 text-4xl sm:text-6xl">Four tools, one place</h2>
-          <p className="mt-4 text-lg text-muted-foreground">Free with every account.</p>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Free with every account.
+          </p>
         </div>
         <div className="grid divide-y divide-border border-y border-border sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           {tools.map(([name, href, text]) => (
-            <div key={href} className="flex flex-col items-start px-2 py-10 sm:px-8">
+            <div
+              key={href}
+              className="flex flex-col items-start px-2 py-10 sm:px-8"
+            >
               <h3 className="text-3xl">{name}</h3>
-              <p className="mt-3 flex-1 leading-relaxed text-muted-foreground">{text}</p>
-              <Link href={href} aria-label={`Open ${name}`} className="mt-6 border-b border-bronze pb-1 font-normal text-bronze-text">
+              <p className="mt-3 flex-1 leading-relaxed text-muted-foreground">
+                {text}
+              </p>
+              <Link
+                href={href}
+                aria-label={`Open ${name}`}
+                className="mt-6 border-b border-bronze pb-1 font-normal text-bronze-text"
+              >
                 Open
               </Link>
             </div>
@@ -69,11 +99,17 @@ export default async function Hero() {
 
       <section className="mx-auto max-w-[1200px] px-5 pt-36 text-center">
         <span className="diamond" />
-        <h2 className="mt-5 text-4xl sm:text-6xl">Your resume, already started</h2>
+        <h2 className="mt-5 text-4xl sm:text-6xl">
+          Your resume, already started
+        </h2>
         <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          It’s built from your portfolio. Keep a version for each job, tailor one with any AI, and download it as a PDF.
+          It’s built from your portfolio. Keep a version for each job, tailor
+          one with any AI, and download it as a PDF or Word file.
         </p>
-        <Link href={signedIn ? "/resume" : "/sign-in"} className={`${buttonVariants({ size: "lg" })} mt-8`}>
+        <Link
+          href={signedIn ? "/resume" : "/sign-in"}
+          className={`${buttonVariants({ size: "lg" })} mt-8`}
+        >
           Build your resume
         </Link>
       </section>
@@ -86,7 +122,10 @@ export default async function Hero() {
           Your portfolio lives at a link you can put on a resume.
         </p>
         {mine ? (
-          <Link href={`${mine}/edit`} className="mt-11 inline-block rounded-lg bg-[#f1ebdd] px-8 py-4 font-normal text-[#1f1c19]">
+          <Link
+            href={`${mine}/edit`}
+            className="mt-11 inline-block rounded-lg bg-[#f1ebdd] px-8 py-4 font-normal text-[#1f1c19]"
+          >
             Edit your portfolio
           </Link>
         ) : (
