@@ -46,6 +46,9 @@ export const metadata = {
     "markdown editor",
     "github profile builder",
   ],
+  // The preview image is app/opengraph-image.jpg. Profiles make their own.
+  openGraph: { type: "website", siteName: "Angstrom" },
+  twitter: { card: "summary_large_image" },
   robots: "index, follow",
   authors: [{ name: "Ujjwal" }],
   publisher: "Ujjwal",
