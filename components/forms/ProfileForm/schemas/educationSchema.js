@@ -6,12 +6,12 @@ export const educationSchema = z
     institution: z
       .string()
       .trim()
-      .min(1, { message: "Institution name is required" }),
-    degree: z.string().trim().min(1, { message: "Degree is required" }),
-    specialization: z.string().trim().optional(),
-    score: z.string().trim().optional(),
-    start: z.string().trim().min(1, { message: "Start date is required" }),
-    end: z.string().trim().optional(),
+      .min(1, { message: "Institution name is required" }).max(200),
+    degree: z.string().trim().min(1, { message: "Degree is required" }).max(200),
+    specialization: z.string().trim().max(200).optional(),
+    score: z.string().trim().max(50).optional(),
+    start: z.string().trim().min(1, { message: "Start date is required" }).max(50),
+    end: z.string().trim().max(50).optional(),
   })
   .transform((data) => ({
     ...data,

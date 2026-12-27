@@ -30,7 +30,7 @@ const registerSchema = z.object({
   username: formSchema.shape.username,
   firstname: z.string().trim().max(100).nullish(),
   lastname: z.string().trim().max(100).nullish(),
-  pic: z.string().trim().url().nullish(),
+  pic: z.string().trim().url().startsWith("https://").max(500).nullish(),
 });
 
 const reply = (body, status = 200, headers = {}) =>

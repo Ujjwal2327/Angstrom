@@ -19,7 +19,19 @@ const FENCE = "```";
 export function generateAiImportPrompt(user) {
   const current = getFormDefaultValues(user);
   const profileKeys = Object.keys(knownProfiles).join(", ");
-  const currentJson = JSON.stringify({ ...current, achievements: undefined }, null, 2);
+  // Only what the AI is asked to rewrite. Account details (email, username,
+  // picture, privacy setting) and upload paths never leave the app.
+  const { email, username, pic, showEmail, achievements, ...content } = current;
+  const currentJson = JSON.stringify(
+    {
+      ...content,
+      projects: content.projects.map(({ order, image, ...p }) => p),
+      experience: content.experience.map(({ order, ...e }) => e),
+      education: content.education.map(({ order, ...e }) => e),
+    },
+    null,
+    2,
+  );
 
   return `You're helping optimize a developer's professional portfolio. Be thorough, be honest, and write like a sharp human, not like an AI.
 
@@ -68,16 +80,12 @@ Example:
 
 Return one JSON object in a ${FENCE}json block, with at most a short note above it.
 
-- Copy "email", "username" and "pic" exactly.
 - If you include an array field, include every item in it. Leave out any field you aren't changing.
 
 ${FENCE}json
 {
-  "email": "string",
-  "username": "string",
   "firstname": "string",
   "lastname": "string",
-  "pic": "string",
   "about": "one or two short first-person sentences",
   "sectionOrder": ${JSON.stringify(defaultSectionOrder)},
   "highlights": [

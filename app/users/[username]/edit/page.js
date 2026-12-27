@@ -66,9 +66,15 @@ export default async function UserEditPage({ params }) {
       <header className="mx-auto max-w-[1200px] px-5 pt-6 pb-10 text-center sm:px-8">
         <span className="diamond" />
         <h1 className="mt-5 text-4xl sm:text-6xl">Edit your portfolio</h1>
-        <Link href={`/users/${user.username}`} className="mt-5 inline-block border-b border-bronze pb-1 text-bronze-text">
-          View @{user.username} live
-        </Link>
+        <div className="mt-5 flex flex-wrap justify-center gap-x-7 gap-y-4">
+          <Link href={`/users/${user.username}`} className="border-b border-bronze pb-1 text-bronze-text">
+            View @{user.username} live
+          </Link>
+          {/* A plain link: the API replies with a file download. */}
+          <a href="/api/user/export" className="border-b border-bronze pb-1 text-bronze-text">
+            Export my data
+          </a>
+        </div>
       </header>
 
       <div className="mx-auto grid max-w-[1200px] gap-12 px-5 pb-24 sm:px-8 lg:grid-cols-[11rem_1fr]">

@@ -4,24 +4,28 @@ import { projectSchema } from "./projectSchema";
 import { educationSchema } from "./educationSchema";
 import { experienceSchema } from "./experienceSchema";
 import { resolveUrl, uniqueValidator } from "@/utils";
-import { default_user_pic, defaultSectionOrder } from "@/constants";
+import { default_user_pic, defaultSectionOrder, profiles as knownProfiles } from "@/constants";
 
 export const formSchema = z.object({
   email: z.string().trim().email({ message: "Invalid email" }),
   username: usernameSchema,
-  about: z.string().trim().optional(),
+  about: z.string().trim().max(2000).optional(),
   pic: z
     .string()
     .trim()
     .optional()
-    .transform((val) => resolveUrl(val, default_user_pic)),
+    // Only an https address or a path on this site. Anything else gets the default.
+    .transform((val) =>
+      /^(https:\/\/|\/(?![\/\\]))/i.test(val || "") && val.length <= 500 ? resolveUrl(val, default_user_pic) : default_user_pic,
+    ),
   // Public profile shows the email only when this is true (default: hidden).
   showEmail: z.boolean().default(false),
-  firstname: z.string().trim().optional(),
-  lastname: z.string().trim().optional(),
+  firstname: z.string().trim().max(100).optional(),
+  lastname: z.string().trim().max(100).optional(),
   achievements: z
     .string()
     .trim()
+    .max(20000)
     .optional()
     .transform((val) => {
       return val === "<p></p>" || val === "<h2></h2>" ? "" : val;
@@ -50,7 +54,7 @@ export const formSchema = z.object({
       { message: "Section order must include each section exactly once." },
     ),
   profiles: z
-    .record(z.string().trim(), z.string().trim().optional())
+    .record(z.string().trim(), z.string().trim().max(200).optional())
     .transform((profiles) => {
       // BUGFIX: ProfilesSection renders a form field for every known
       // platform (~25 of them), but `defaultValues` only seeds the ones the
@@ -63,7 +67,8 @@ export const formSchema = z.object({
       // on.
       return Object.fromEntries(
         Object.entries(profiles).filter(
-          ([key, value]) => value !== undefined && value !== "",
+          // Known platforms only, so the column cannot hold made-up keys.
+          ([key, value]) => Object.hasOwn(knownProfiles, key) && value !== undefined && value !== "",
         ),
       );
     }),
@@ -75,9 +80,11 @@ export const formSchema = z.object({
         .min(1, "Skill must be at least 1 character")
         .max(30, "Skill cannot exceed 30 characters"),
     )
+    .max(200, "Up to 200 skills")
     .default([]),
   experience: z
     .array(experienceSchema)
+    .max(30, "Up to 30 experience entries")
     .refine(
       (experience) => {
         const combinations = experience.map(
@@ -95,6 +102,7 @@ export const formSchema = z.object({
     ),
   projects: z
     .array(projectSchema)
+    .max(60, "Up to 60 projects")
     .refine(
       (projects) => {
         const projectNames = projects.map((item) => item.name);
@@ -110,6 +118,7 @@ export const formSchema = z.object({
     ),
   education: z
     .array(educationSchema)
+    .max(15, "Up to 15 education entries")
     .refine(
       (education) => {
         const degrees = education.map((item) => item.degree);
