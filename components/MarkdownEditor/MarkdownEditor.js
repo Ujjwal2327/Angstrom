@@ -1,10 +1,44 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo, useId, createContext, useContext, memo } from "react";
 import {
-  Bold, CircleHelp, Code, Columns2, Copy, Heading, Image as ImageIcon, Italic, Link2, List,
-  ListChecks, ListOrdered, Maximize, MessageSquareCode, Minus, Moon, PanelLeft, PanelRight,
-  Quote, RotateCcw, Rows2, Send, SquareCode, Strikethrough, Sun, Table, WandSparkles,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  useId,
+  createContext,
+  useContext,
+  memo,
+} from "react";
+import {
+  Bold,
+  CircleHelp,
+  Code,
+  Columns2,
+  Copy,
+  Heading,
+  Image as ImageIcon,
+  Italic,
+  Link2,
+  List,
+  ListChecks,
+  ListOrdered,
+  Maximize,
+  MessageSquareCode,
+  Minus,
+  Moon,
+  PanelLeft,
+  PanelRight,
+  Quote,
+  RotateCcw,
+  Rows2,
+  Send,
+  SquareCode,
+  Strikethrough,
+  Sun,
+  Table,
+  WandSparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -33,11 +67,26 @@ import { readJson } from "@/lib/readJson";
 
 // One icon family for the whole toolbar, in place of the library's glyphs.
 const TOOLBAR_ICONS = {
-  bold: Bold, italic: Italic, strikethrough: Strikethrough, hr: Minus, title: Heading,
-  link: Link2, quote: Quote, code: Code, codeBlock: SquareCode, comment: MessageSquareCode,
-  image: ImageIcon, table: Table, "unordered-list": List, "ordered-list": ListOrdered,
-  "checked-list": ListChecks, help: CircleHelp, edit: PanelLeft, live: Columns2,
-  preview: PanelRight, fullscreen: Maximize,
+  bold: Bold,
+  italic: Italic,
+  strikethrough: Strikethrough,
+  hr: Minus,
+  title: Heading,
+  link: Link2,
+  quote: Quote,
+  code: Code,
+  codeBlock: SquareCode,
+  comment: MessageSquareCode,
+  image: ImageIcon,
+  table: Table,
+  "unordered-list": List,
+  "ordered-list": ListOrdered,
+  "checked-list": ListChecks,
+  help: CircleHelp,
+  edit: PanelLeft,
+  live: Columns2,
+  preview: PanelRight,
+  fullscreen: Maximize,
 };
 
 const defaultMarkdownValue = `<!-- Project Readme Templates: https://www.readme-templates.com/-->
@@ -125,7 +174,8 @@ function writeDraft(text) {
 }
 
 // Read straight from the GitHub repo, so they work before any deploy.
-const ICON_BASE = "https://raw.githubusercontent.com/Ujjwal2327/Angstrom/HEAD/public/icons/gold/";
+const ICON_BASE =
+  "https://raw.githubusercontent.com/Ujjwal2327/Angstrom/HEAD/public/icons/gold/";
 const icon = (name) => {
   const file = iconFile(name);
   return `<img src="${ICON_BASE}${GOLD_ICONS.has(file) ? file : "generic"}.svg" alt="${name}" width="30" height="30" title="${name}" />`;
@@ -133,26 +183,89 @@ const icon = (name) => {
 
 // The preview loads the same files locally, so it works before you deploy.
 const PreviewImage = ({ node, src, ...props }) => (
-  <img {...props} src={src?.replace(ICON_BASE, "/icons/gold/")} style={props.width ? { width: Number(props.width), height: Number(props.height), display: "inline-block" } : undefined} />
+  <img
+    {...props}
+    src={src?.replace(ICON_BASE, "/icons/gold/")}
+    style={
+      props.width
+        ? {
+            width: Number(props.width),
+            height: Number(props.height),
+            display: "inline-block",
+          }
+        : undefined
+    }
+  />
 );
 
-// [source position, preview position] for every heading found on both sides.
 const plain = (text) =>
-  text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
+  text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[^\p{L}\p{N}]+/gu, "")
+    .toLowerCase();
 
-function headingPoints(input, preview) {
-  const source =
-    input.querySelector(".w-md-editor-text-pre") ?? input.querySelector("textarea");
-  const nodes = [];
-  let text = "";
-  const walker = document.createTreeWalker(source, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    nodes.push([walker.currentNode, text.length]);
-    text += walker.currentNode.data;
+// Where each of the given character positions sits inside a textarea, which
+// cannot be asked directly: lay the same text out in a hidden copy and measure.
+let measured = { key: "", tops: [] };
+function textareaTops(area, offsets) {
+  const key = `${area.clientWidth}:${area.value}`;
+  if (key === measured.key) return measured.tops;
+  const style = getComputedStyle(area);
+  const copy = document.createElement("div");
+  for (const name of [
+    "fontFamily",
+    "fontSize",
+    "fontWeight",
+    "fontVariantLigatures",
+    "letterSpacing",
+    "lineHeight",
+    "tabSize",
+    "whiteSpace",
+    "wordBreak",
+    "overflowWrap",
+    "paddingTop",
+    "paddingRight",
+    "paddingBottom",
+    "paddingLeft",
+  ]) {
+    copy.style[name] = style[name];
   }
-  const found = [...text.matchAll(/^#{1,6} +(.+)$/gm)].map((m) => ({ at: m.index, name: plain(m[1]) }));
+  Object.assign(copy.style, {
+    position: "absolute",
+    top: "0",
+    left: "-9999px",
+    visibility: "hidden",
+    boxSizing: "border-box",
+    width: `${area.clientWidth}px`,
+  });
+  let done = 0;
+  const marks = offsets.map((at) => {
+    const mark = document.createElement("span");
+    copy.append(area.value.slice(done, at), mark);
+    done = at;
+    return mark;
+  });
+  copy.append(area.value.slice(done));
+  document.body.append(copy);
+  measured = { key, tops: marks.map((mark) => mark.offsetTop) };
+  copy.remove();
+  return measured.tops;
+}
+
+// [source position, preview position] for every heading found on both sides.
+function headingPoints(input, preview) {
+  const found = [...input.value.matchAll(/^#{1,6} +(.+)$/gm)].map((m) => ({
+    at: m.index,
+    name: plain(m[1]),
+  }));
+  const tops = textareaTops(
+    input,
+    found.map((f) => f.at),
+  );
   const topOf = (element, pane) =>
-    element.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+    element.getBoundingClientRect().top -
+    pane.getBoundingClientRect().top +
+    pane.scrollTop;
 
   const points = [[0, 0]];
   let next = 0;
@@ -161,25 +274,38 @@ function headingPoints(input, preview) {
     const j = found.findIndex((f, k) => k >= next && f.name === name);
     if (j < 0) continue;
     next = j + 1;
-    const at = nodes.findLast(([, begin]) => begin <= found[j].at);
-    if (!at) continue;
-    const [node, start] = at;
-    const range = document.createRange();
-    range.setStart(node, found[j].at - start);
-    range.setEnd(node, Math.min(found[j].at - start + 1, node.length));
-    points.push([topOf(range, input), topOf(heading, preview)]);
+    points.push([tops[j], topOf(heading, preview)]);
   }
   const end = (pane) => pane.scrollHeight - pane.clientHeight;
   // Headings near the bottom cannot reach the top, so stop at the last scroll position.
-  return [...points.filter(([x, y]) => x < end(input) && y < end(preview)), [end(input), end(preview)]];
+  return [
+    ...points.filter(([x, y]) => x < end(input) && y < end(preview)),
+    [end(input), end(preview)],
+  ];
 }
 
 // One gold for every generated card, matching the icons.
 const GOLD = "b88a3e";
-const STREAK_COLORS = ["ring", "fire", "currStreakNum", "sideNums", "currStreakLabel", "sideLabels", "dates", "stroke", "border"]
+const STREAK_COLORS = [
+  "ring",
+  "fire",
+  "currStreakNum",
+  "sideNums",
+  "currStreakLabel",
+  "sideLabels",
+  "dates",
+  "stroke",
+  "border",
+]
   .map((part) => `${part}=${GOLD}`)
   .join("&");
-const STATS_COLORS = ["title_color", "text_color", "icon_color", "ring_color", "border_color"]
+const STATS_COLORS = [
+  "title_color",
+  "text_color",
+  "icon_color",
+  "ring_color",
+  "border_color",
+]
   .map((part) => `${part}=${GOLD}`)
   .join("&");
 
@@ -218,7 +344,10 @@ function generateGitHubReadme(user) {
     readme += `## 🧑‍💻 Profiles\n`;
     const profileIcons = Object.entries(userProfiles)
       .filter(([key]) => profiles[key])
-      .map(([key, handle]) => `[${icon(key)}](${profiles[key].base_url}${handle})&nbsp;`)
+      .map(
+        ([key, handle]) =>
+          `[${icon(key)}](${profiles[key].base_url}${handle})&nbsp;`,
+      )
       .join("\n");
     readme += profileIcons + "\n\n\n---  \n\n\n";
   }
@@ -258,7 +387,7 @@ function generateGitHubReadme(user) {
   readme += `## 🔥 GitHub Streak  \n`;
   readme += `<div align="center">\n\n![${fullname}'s GitHub Streak](https://streak-stats.demolab.com?user=${githubUsername}&theme=transparent&${STREAK_COLORS})\n\n</div>\n\n\n---  \n\n\n`;
 
-  const baseStatsUrl = `https://github-readme-stats.vercel.app/api?username=${githubUsername}&theme=transparent&show_icons=true&${STATS_COLORS}`;
+  const baseStatsUrl = `https://github-stats-extended.vercel.app/api?username=${githubUsername}&theme=transparent&show_icons=true&${STATS_COLORS}`;
   readme += `## 🚀 GitHub Stats\n<div align="center">\n\n`;
   [
     `&hide=contribs,prs&rank_icon=github`,
@@ -322,9 +451,15 @@ function MermaidRenderer({ code }) {
 
   return (
     <>
-      {error && <div className="mermaid-error">Error rendering diagram: {error}</div>}
+      {error && (
+        <div className="mermaid-error">Error rendering diagram: {error}</div>
+      )}
       {!error && !svg && <Loader />}
-      <div ref={containerRef} className="mermaid-container" hidden={Boolean(error)} />
+      <div
+        ref={containerRef}
+        className="mermaid-container"
+        hidden={Boolean(error)}
+      />
     </>
   );
 }
@@ -536,38 +671,44 @@ export default function MarkdownEditor() {
         const Icon = TOOLBAR_ICONS[command.name];
         // The library turns everything off in preview-only mode. Copy, reset
         // and theme don't need the text box, so they stay on and run directly.
-        const standalone = ["copy", "reset", "theme-toggle"].includes(command.name);
+        const standalone = ["copy", "reset", "theme-toggle"].includes(
+          command.name,
+        );
         return (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {/* asChild → no extra <button> wrapper, tooltip props go here */}
-              <Button
-                onClick={(evn) => {
-                  evn.stopPropagation();
-                  if (standalone) command.execute();
-                  else executeCommand(command, command.groupName);
-                }}
-                aria-label={command.buttonProps?.["aria-label"]}
-                disabled={disabled && !standalone}
-                type="button"
-                variant="ghost"
-                className="p-2"
-              >
-                {command.name === "live" ? (
-                  <>
-                    {/* Panes stack on phones and sit side by side from md up */}
-                    <Rows2 className="md:hidden" />
-                    <Columns2 className="hidden md:block" />
-                  </>
-                ) : Icon ? <Icon /> : command.icon}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{command.buttonProps?.title}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                {/* asChild → no extra <button> wrapper, tooltip props go here */}
+                <Button
+                  onClick={(evn) => {
+                    evn.stopPropagation();
+                    if (standalone) command.execute();
+                    else executeCommand(command, command.groupName);
+                  }}
+                  aria-label={command.buttonProps?.["aria-label"]}
+                  disabled={disabled && !standalone}
+                  type="button"
+                  variant="ghost"
+                  className="p-2"
+                >
+                  {command.name === "live" ? (
+                    <>
+                      {/* Panes stack on phones and sit side by side from md up */}
+                      <Rows2 className="md:hidden" />
+                      <Columns2 className="hidden md:block" />
+                    </>
+                  ) : Icon ? (
+                    <Icon />
+                  ) : (
+                    command.icon
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{command.buttonProps?.title}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         );
       },
       preview: renderPreview,
@@ -599,7 +740,7 @@ export default function MarkdownEditor() {
     let timer;
     const onScroll = (e) => {
       const from = e.target;
-      const input = root.querySelector(".w-md-editor-input");
+      const input = root.querySelector(".w-md-editor-text-input"); // the textarea scrolls, not its wrapper
       const preview = root.querySelector(".w-md-editor-preview");
       if ((from !== input && from !== preview) || !input || !preview) return;
       if (driver && driver !== from) return;
@@ -613,7 +754,8 @@ export default function MarkdownEditor() {
       while (i < points.length - 2 && points[i + 1][a] <= from.scrollTop) i++;
       const [start, end] = [points[i], points[i + 1]];
       const part = (from.scrollTop - start[a]) / Math.max(end[a] - start[a], 1);
-      to.scrollTop = start[b] + Math.min(Math.max(part, 0), 1) * (end[b] - start[b]);
+      to.scrollTop =
+        start[b] + Math.min(Math.max(part, 0), 1) * (end[b] - start[b]);
     };
     root.addEventListener("scroll", onScroll, true);
     return () => root.removeEventListener("scroll", onScroll, true);
@@ -624,18 +766,28 @@ export default function MarkdownEditor() {
   useEffect(() => {
     let wasPreview = false;
     const observer = new MutationObserver(() => {
-      const isPreview = Boolean(shell.current.querySelector(".w-md-editor-show-preview"));
+      const isPreview = Boolean(
+        shell.current.querySelector(".w-md-editor-show-preview"),
+      );
       if (isPreview && !wasPreview && window.innerWidth < 768) {
         const bar = shell.current.querySelector(".w-md-editor-toolbar");
         const first = bar.querySelector('[aria-label="Reset editor content"]');
         bar.scrollBy({
-          left: first.getBoundingClientRect().left - bar.getBoundingClientRect().left - 12,
+          left:
+            first.getBoundingClientRect().left -
+            bar.getBoundingClientRect().left -
+            12,
           behavior: "smooth",
         });
       }
       wasPreview = isPreview;
     });
-    observer.observe(shell.current, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    observer.observe(shell.current, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     return () => observer.disconnect();
   }, []);
 
@@ -659,7 +811,12 @@ export default function MarkdownEditor() {
 
       <div className="flex items-center justify-center gap-2 mt-3">
         {!me || (me.username && !user) ? (
-          <Button type="button" className="mx-auto" variant="secondary" disabled>
+          <Button
+            type="button"
+            className="mx-auto"
+            variant="secondary"
+            disabled
+          >
             {profileFailed ? "Reload to generate README" : <Spinner />}
           </Button>
         ) : user?.profiles?.github ? (
