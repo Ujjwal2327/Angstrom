@@ -33,13 +33,14 @@ export const metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_BASE_URL || "https://angstrom.vercel.app",
   ),
-  title: "Angstrom: Developer Toolbox & Portfolio",
+  title: "Angstrom: Developer Portfolio, Resume & Tools",
   description:
-    "Code snapshots, diff viewer, JSON slicer, markdown editor, and a portfolio builder, all in one place for developers.",
+    "Build a developer portfolio and resume, compare code, make code snapshots, slice JSON and write Markdown, all in one place.",
   icons: { icon: "/logo.svg" },
   keywords: [
     "Angstrom",
     "developer portfolio",
+    "developer resume builder",
     "code snapshot",
     "code differ",
     "JSON slicer",

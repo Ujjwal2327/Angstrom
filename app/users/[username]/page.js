@@ -5,7 +5,6 @@ import { getSharedResume } from "@/lib/resume/shared";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { capitalizeString } from "@/utils";
 import { defaultSectionOrder } from "@/constants";
 import ProfileHero from "@/components/profile/ProfileHero";
 import DotNav from "@/components/profile/DotNav";
@@ -22,16 +21,33 @@ import "@/app/landing.css";
 export async function generateMetadata({ params }) {
   const { username: raw } = await params;
   const username = decodeURIComponent(raw);
+  // Shares its lookup with the page below, so this adds no extra query.
+  const user = await getUserByUsername(username);
+  if (!user) return { title: "Profile not found | Angstrom" };
+
+  const name =
+    [user.firstname, user.lastname].filter(Boolean).join(" ") || user.username;
+  const title = `${name} | Developer Portfolio`;
+  // Search results and link previews show about 160 characters.
+  const about = user.about?.replace(/\s+/g, " ").trim();
+  const description = !about
+    ? `Projects, experience and skills of ${name}.`
+    : about.length > 160
+      ? `${about.slice(0, 157).replace(/\s+\S*$/, "")}...`
+      : about;
+  const url = `/users/${encodeURIComponent(user.username)}`;
+
   return {
-    title: `${capitalizeString(username)}'s Portfolio | Angstrom`,
-    description: `View ${capitalizeString(username)}'s developer portfolio on Angstrom.`,
-    alternates: {
-      canonical: `/users/${encodeURIComponent(username.toLowerCase())}`,
-    },
+    title,
+    description,
+    alternates: { canonical: url },
     twitter: { card: "summary_large_image" },
     openGraph: {
-      title: `${capitalizeString(username)}'s Portfolio`,
-      description: `Developer portfolio built with Angstrom`,
+      type: "profile",
+      siteName: "Angstrom",
+      url,
+      title,
+      description,
     },
   };
 }
